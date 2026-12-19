@@ -69,10 +69,12 @@ export const ALL_ROLES_URL = "https://southernsandspmg.zohorecruit.com/jobs/Care
 
 /** Places opening next. Owner-named Dec 19, 2026. No dates or home counts until the owner supplies them. */
 export type ComingSoon = { slug: string; name: string; region: string; photo: string; credit: { name: string; url: string }; motion?: PhotoTuning };
-export type PhotoTuning = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean };
+export type PhotoTuning = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean; car?: { from: [number, number]; to: [number, number]; width: [number, number] } };
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1800&q=80`;
 export const COMING_SOON: ComingSoon[] = [
-  { slug: "austin", name: "Austin", region: "Texas", photo: unsplash("photo-1588993608283-7f0eda4438be"), credit: { name: "Mitchell Kmetz", url: "https://unsplash.com/@mitchkmetz" } },
+  { slug: "austin", name: "Austin", region: "Texas", photo: unsplash("photo-1588993608283-7f0eda4438be"), credit: { name: "Mitchell Kmetz", url: "https://unsplash.com/@mitchkmetz" },
+    // The inbound lane of the Congress Avenue bridge, from the near end to where it meets the trees.
+    motion: { car: { from: [0.499, 0.9], to: [0.483, 0.6], width: [0.066, 0.026] } } },
   { slug: "blue-ridge", name: "Blue Ridge", region: "Georgia", photo: unsplash("photo-1646815211054-533d51d8ac27"), credit: { name: "Sean Foster", url: "https://unsplash.com/@fosterious" }, motion: { glide: true, speed: 0.5 } },
   { slug: "nashville", name: "Nashville", region: "Tennessee", photo: unsplash("photo-1556033681-83abea291a96"), credit: { name: "Tanner Boriack", url: "https://unsplash.com/@tannerboriack" } },
 ];

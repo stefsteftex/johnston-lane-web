@@ -16,7 +16,10 @@ precision mediump float;
 varying vec2 v;
 uniform sampler2D img, mask;
 uniform vec2 size, offset;
-uniform float t, amp, surge, glide;
+uniform float t, amp, surge, glide, aspect;
+uniform vec4 car;
+uniform vec2 carSize;
+float box(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -61,6 +64,23 @@ void main(){
   c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - tw * 0.55)) - 0.45) * 0.28 * foam * water;
   // Big clouds brighten and dim a little as they pass.
   c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.13 * cloud * m * sky * (1.0 - 0.6 * glide);
+  // A car seen from behind, driving away along a road in the picture. It shrinks and slows as it gets further off.
+  if (carSize.x > 0.0) {
+    float s = fract(abs(t) * 0.014);
+    float f = (1.0 - exp(-2.4 * s)) / (1.0 - exp(-2.4));
+    vec2 p = mix(car.xy, car.zw, f);
+    vec2 q = (uv - p) * vec2(aspect, 1.0) / mix(carSize.x, carSize.y, f);
+    float vis = smoothstep(0.0, 0.05, s) * (1.0 - smoothstep(0.88, 1.0, s));
+    float shade = 1.0 - smoothstep(0.25, 0.8, length((q - vec2(0.06, 0.42)) * vec2(0.85, 1.7)));
+    c *= 1.0 - 0.5 * shade * vis;
+    float body = 1.0 - smoothstep(-0.05, 0.04, box(q, vec2(0.5, 0.42), 0.15));
+    vec3 paint = mix(vec3(0.13, 0.14, 0.16), vec3(0.42, 0.43, 0.45), smoothstep(0.15, -0.42, q.y));
+    float glass = 1.0 - smoothstep(-0.04, 0.04, box(q - vec2(0.0, -0.13), vec2(0.36, 0.11), 0.06));
+    paint = mix(paint, vec3(0.07, 0.10, 0.13), glass);
+    float lamps = (1.0 - smoothstep(0.04, 0.1, length((q - vec2(0.35, 0.2)) * vec2(1.0, 1.7)))) + (1.0 - smoothstep(0.04, 0.1, length((q - vec2(-0.35, 0.2)) * vec2(1.0, 1.7))));
+    paint = mix(paint, vec3(0.86, 0.13, 0.09), clamp(lamps, 0.0, 1.0));
+    c = mix(c, paint, body * vis);
+  }
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -149,13 +169,17 @@ const SPEED = 1.7;
 let live = 0;
 
 /** Per-photograph tuning: pace and reach relative to the site default, and whether it runs the other way. */
-export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean };
+export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean;
+  /** A car driving away along a road: where it starts and ends (fractions of the picture, from the top left) and its width at each end (fraction of the picture's height). */
+  car?: { from: [number, number]; to: [number, number]; width: [number, number] } };
 
 export function LivingPhoto({ src, alt, className = "", eager = false, motion }: { src?: string | null; alt: string; className?: string; eager?: boolean; motion?: PhotoMotion }) {
   const pace = (motion?.speed ?? 1) * (motion?.reverse ? -1 : 1);
   const reach = motion?.strength ?? 1;
   const surge = motion?.surge ? 1 : 0;
   const glide = motion?.glide ? 1 : 0;
+  const car = motion?.car;
+  const carKey = car ? [...car.from, ...car.to, ...car.width].join(",") : "";
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
@@ -206,6 +230,10 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
       gl.uniform1i(gl.getUniformLocation(program, "img"), 0);
       gl.uniform1i(gl.getUniformLocation(program, "mask"), 1);
       const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t"), uAmp = gl.getUniformLocation(program, "amp"), uSurge = gl.getUniformLocation(program, "surge"), uGlide = gl.getUniformLocation(program, "glide");
+      const nums = carKey ? carKey.split(",").map(Number) : null;
+      gl.uniform1f(gl.getUniformLocation(program, "aspect"), img.naturalWidth / img.naturalHeight);
+      gl.uniform4f(gl.getUniformLocation(program, "car"), nums?.[0] ?? 0, nums?.[1] ?? 0, nums?.[2] ?? 0, nums?.[3] ?? 0);
+      gl.uniform2f(gl.getUniformLocation(program, "carSize"), nums?.[4] ?? 0, nums?.[5] ?? 0);
       let frame = 0, running = true;
       const draw = (now: number) => {
         if (!running) return;
@@ -246,7 +274,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
     }, { rootMargin: "60px" });
     watch.observe(box);
     return () => { watch.disconnect(); stop?.(); };
-  }, [src, reduce, pace, reach, surge, glide]);
+  }, [src, reduce, pace, reach, surge, glide, carKey]);
 
   return (
     <div ref={boxRef} className={`relative overflow-hidden ${className}`}>
