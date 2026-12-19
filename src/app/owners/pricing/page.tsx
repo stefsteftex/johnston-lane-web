@@ -13,7 +13,7 @@ export default function PricingPage() {
       <section className="wrap py-20 md:py-28">
         <Rise as="h1" lines={["What management", "costs."]} className="display text-[clamp(3rem,8vw,7rem)]" />
         <p className="display mt-10 max-w-4xl text-[clamp(1.8rem,3.4vw,2.8rem)] leading-snug">{FEE_ANSWER}</p>
-        <Link href="/owners/projector" className="btn btn-brass mt-10">See what your home could earn</Link>
+        <Link href="/owners/projector" className="btn btn-brass mt-10">Get an instant rental projection</Link>
       </section>
       <section className="bg-ink py-28 text-ivory">
         <div className="wrap grid gap-12 md:grid-cols-3">

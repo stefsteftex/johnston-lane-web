@@ -18,7 +18,7 @@ export function Footer() {
           <Link href="/about" className="hover:text-brass-light">Our story</Link>
           <Link href="/team" className="hover:text-brass-light">Team</Link>
           <Link href="/owners" className="hover:text-brass-light">For owners</Link>
-          <Link href="/owners/projector" className="hover:text-brass-light">Revenue projector</Link>
+          <Link href="/owners/projector" className="hover:text-brass-light">Instant Property Rental Projection</Link>
           <a href={OWNER_PORTAL_URL} className="hover:text-brass-light">Owner portal sign in</a>
           <Link href="/guide" className="hover:text-brass-light">Local guides</Link>
           <Link href="/notes" className="hover:text-brass-light">Journal</Link>

@@ -8,7 +8,7 @@ import { CASES, OWNER_FAQ, OWNER_QUOTES, PILLARS, REFERRAL } from "@/data/owners
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "For owners", description: "Owner-founded vacation rental management in Galveston, Crystal Beach and the Smoky Mountains. See what your home could earn.", alternates: { canonical: "/owners" } };
+export const metadata: Metadata = { title: "For owners", description: "Owner-founded vacation rental management in Galveston, Crystal Beach and the Smoky Mountains. Get an instant rental projection.", alternates: { canonical: "/owners" } };
 
 export default async function OwnersPage() {
   const { homes } = await getCatalog();
@@ -19,7 +19,7 @@ export default async function OwnersPage() {
         <Rise as="h1" lines={["Your home,", "run by owners."]} className="display text-[clamp(3.2rem,9vw,8rem)]" />
         <p className="mt-6 max-w-2xl text-xl text-mist">Jason Johnston and Mark Lane started by managing their own beach houses. Every home since joined because its owner asked.</p>
         <div className="mt-10 flex flex-wrap gap-4">
-          <Link href="/owners/projector" className="btn btn-brass">See what your home could earn</Link>
+          <Link href="/owners/projector" className="btn btn-brass">Get an instant rental projection</Link>
           <Link href="/owners/management" className="btn btn-glass">What we do</Link>
         </div>
       </Cinema>

@@ -9,7 +9,7 @@ import { PHONES } from "@/data/site";
 const LINKS = [
   { href: "/owners", label: "Overview" },
   { href: "/owners/management", label: "What we do" },
-  { href: "/owners/projector", label: "Revenue projector" },
+  { href: "/owners/projector", label: "Instant projection" },
   { href: "/owners/case-studies", label: "Case studies" },
   { href: "/owners/pricing", label: "Pricing" },
 ];
