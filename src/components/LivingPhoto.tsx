@@ -10,7 +10,18 @@ import { Photo } from "./Photo";
  * drifts the sky and ripples the water there, leaving houses, sand and trees still.
  * If the browser cannot do this, or the visitor prefers reduced motion, the plain photograph shows.
  */
-const VERT = `attribute vec2 p; varying vec2 v; void main(){
+const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+const FRAG = `
+precision mediump float;
+varying vec2 v;
+uniform sampler2D img, mask;
+uniform vec2 size, offset;
+uniform float t;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+float fbm(vec2 p){ return 0.5 * n(p) + 0.3 * n(p * 2.1 + 3.7) + 0.2 * n(p * 4.3 + 9.1); }
+void main(){
   vec2 uv = offset + vec2(v.x, 1.0 - v.y) * size;
   float m = texture2D(mask, uv).r;
   float sky = 1.0 - smoothstep(0.34, 0.58, uv.y);
@@ -37,34 +48,6 @@ const VERT = `attribute vec2 p; varying vec2 v; void main(){
   c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - t * 0.55)) - 0.45) * 0.2 * foam * water;
   // Big clouds brighten and dim a little as they pass.
   c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.09 * cloud * m * sky;
-  gl_FragColor = vec4(c, 1.0);
-}`;
-const FRAG = `
-precision mediump float;
-varying vec2 v;
-uniform sampler2D img, mask;
-uniform vec2 size, offset;
-uniform float t;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fbm(vec2 p){ return 0.5 * n(p) + 0.3 * n(p * 2.1 + 3.7) + 0.2 * n(p * 4.3 + 9.1); }
-void main(){
-  vec2 uv = offset + vec2(v.x, 1.0 - v.y) * size;
-  float m = texture2D(mask, uv).r;
-  float sky = 1.0 - smoothstep(0.34, 0.58, uv.y);
-  // Sky: clouds slide and reshape slowly.
-  vec2 a = uv * 2.6 + vec2(t * 0.035, 0.0);
-  vec2 drift = vec2(fbm(a) - 0.5, fbm(a + 11.3) - 0.5) * vec2(0.016, 0.007);
-  // Water: short ripples travelling across, finer toward the horizon.
-  vec2 b = vec2(uv.x * 22.0 + t * 0.55, uv.y * 70.0 - t * 0.8);
-  vec2 ripple = vec2(n(b) - 0.5, n(b + 5.2) - 0.5) * vec2(0.0075, 0.0035);
-  ripple += vec2(fbm(uv * 5.0 + vec2(t * 0.12, t * 0.05)) - 0.5, 0.0) * 0.006;
-  vec2 d = mix(ripple, drift, sky) * m;
-  vec3 c = texture2D(img, clamp(uv + d, 0.0, 1.0)).rgb;
-  // Light catching the water.
-  float glint = pow(n(vec2(uv.x * 90.0 + t * 1.3, uv.y * 240.0 - t * 1.9)), 9.0);
-  c += glint * 0.22 * m * (1.0 - sky);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
