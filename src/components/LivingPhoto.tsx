@@ -40,6 +40,8 @@ void main(){
   ripple += vec2(fbm(uv * 5.0 + vec2(t * 0.12, t * 0.05)) - 0.5, 0.0) * 0.008;
   ripple *= 1.0 + 1.7 * foam;
   vec2 d = mix(ripple, drift, sky) * m * 1.5;
+  // Never pull a roof, railing or shoreline into the moving area: fade the movement out where it would reach something solid.
+  d *= min(texture2D(mask, clamp(uv + d, 0.0, 1.0)).r, texture2D(mask, clamp(uv - d, 0.0, 1.0)).r);
   vec3 c = texture2D(img, clamp(uv + d, 0.0, 1.0)).rgb;
   float water = m * (1.0 - sky);
   // Light catching the water, and the white of a breaking wave swelling and fading.
@@ -65,7 +67,9 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const r = at(x, y, 0), g = at(x, y, 1), b = at(x, y, 2);
     const lum = (r + g + b) / 3;
-    const blue = b > r + 10 && b > g - 14;
+    // Strongly coloured teal and green-blue is paint, not sea or sky.
+    const paint = g > b + 6 && Math.max(r, g, b) - Math.min(r, g, b) > 60;
+    const blue = b > r + 10 && b > g - 14 && !paint;
     // Smooth, bright areas in the upper half are sky even when they are not blue (sunsets, overcast).
     const rough = Math.abs(lum - (at(x + 1, y, 0) + at(x + 1, y, 1) + at(x + 1, y, 2)) / 3) + Math.abs(lum - (at(x, y + 1, 0) + at(x, y + 1, 1) + at(x, y + 1, 2)) / 3);
     const openSky = y < n * 0.5 && lum > 105 && rough < 9;
@@ -115,7 +119,7 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
   }
   for (let i = 0; i < n * n; i++) if (label[i] !== -1) m[i] = keep[label[i]!] ? Math.max(m[i]!, 0.9) : 0;
   // Soften the edges so nothing tears where water meets land.
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < 5; pass++) {
     const out = new Float32Array(n * n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       let s = 0;
