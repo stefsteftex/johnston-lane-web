@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { STATIC_META } from "@/data/meta";
 import { Logo } from "@/components/Logo";
 import { Rise } from "@/components/motion";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Southern Sands is now Johnston Lane", description: "Southern Sands has a new name. Same people, same homes, same written standard.", alternates: { canonical: "/welcome" } };
+export const metadata: Metadata = pageMeta({ ...STATIC_META["/welcome"], path: "/welcome" });
 
 export default function WelcomePage() {
   return (

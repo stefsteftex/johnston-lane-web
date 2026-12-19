@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { STATIC_META } from "@/data/meta";
 import { LivingPhoto } from "@/components/LivingPhoto";
 import { residences } from "@/lib/format";
 import { DestinationsReel } from "@/components/DestinationsReel";
@@ -9,8 +11,10 @@ import { Counter, DrawRule, Parallax, Rise, Unveil } from "@/components/motion";
 import { Cinema, Filmstrip } from "@/components/Moving";
 import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog, getFeatured } from "@/lib/guesty/listings";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 3600;
+export const metadata: Metadata = pageMeta({ ...STATIC_META["/"], path: "/" });
 
 export default async function HomePage() {
   const [{ homes }, featured] = await Promise.all([getCatalog(), getFeatured()]);
@@ -52,7 +56,8 @@ export default async function HomePage() {
       </section>
 
       <Cinema src={pick("the-elissa-house", 1) ?? pick("the-elissa-house")} alt="The Elissa House in Galveston" height="min-h-[85svh]">
-        <p className="display max-w-3xl text-[clamp(2.2rem,5vw,4.5rem)]">The Elissa House, Galveston</p>
+        <span className="plaque sheen">New on the Lane</span>
+        <p className="display mt-6 max-w-3xl text-[clamp(2.2rem,5vw,4.5rem)]">The Elissa House, Galveston</p>
         <Link href="/stays/the-elissa-house" className="btn btn-glass mt-8">See this residence</Link>
       </Cinema>
 

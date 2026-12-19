@@ -28,7 +28,7 @@ export function Search({ homes, places, initial, live, datesApplied }: Props) {
   const chip = (on: boolean) => `min-h-11 px-4 text-[0.85rem] transition-colors duration-300 ${on ? "bg-ink text-ivory" : "ring-1 ring-ink/20 hover:ring-brass"}`;
 
   return (
-    <div className="pt-24">
+    <div>
       <div className="wrap py-8">
         <SearchBar places={places} initial={initial} tone="plain" />
         <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">

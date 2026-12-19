@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { STATIC_META } from "@/data/meta";
 import { Rise } from "@/components/motion";
 import { TeamGrid } from "@/components/TeamGrid";
 import { ALL_ROLES_URL, DEPTS, ROLES, TEAM } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Meet the team", description: "The hosts behind Johnston Lane: leadership, homeowner support, guest experience, field operations, finance, growth and onboarding.", alternates: { canonical: "/team" } };
+export const metadata: Metadata = pageMeta({ ...STATIC_META["/team"], path: "/team" });
 
 export default function TeamPage() {
   return (
