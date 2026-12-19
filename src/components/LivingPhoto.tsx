@@ -10,7 +10,35 @@ import { Photo } from "./Photo";
  * drifts the sky and ripples the water there, leaving houses, sand and trees still.
  * If the browser cannot do this, or the visitor prefers reduced motion, the plain photograph shows.
  */
-const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+const VERT = `attribute vec2 p; varying vec2 v; void main(){
+  vec2 uv = offset + vec2(v.x, 1.0 - v.y) * size;
+  float m = texture2D(mask, uv).r;
+  float sky = 1.0 - smoothstep(0.34, 0.58, uv.y);
+  // How bright the picture is here: breaking waves and big clouds are the bright parts, and they move most.
+  float lum = dot(texture2D(img, uv).rgb, vec3(0.299, 0.587, 0.114));
+  float cloud = smoothstep(0.5, 0.82, lum);
+  float foam = smoothstep(0.52, 0.82, lum);
+  // Sky: clouds slide and reshape, slowly.
+  vec2 a = uv * 2.2 + vec2(t * 0.035, 0.0);
+  vec2 drift = vec2(fbm(a) - 0.5, fbm(a + 11.3) - 0.5) * vec2(0.026, 0.011) * (1.0 + 1.4 * cloud);
+  // Water: a slow swell rolling in, with shorter ripples on top.
+  float swell = sin(uv.y * 24.0 - t * 0.7 + fbm(uv * 3.0) * 4.0);
+  vec2 b = vec2(uv.x * 20.0 + t * 0.5, uv.y * 64.0 - t * 0.75);
+  vec2 ripple = vec2(n(b) - 0.5, n(b + 5.2) - 0.5) * vec2(0.011, 0.005);
+  ripple += vec2(swell * 0.0045, swell * 0.0022);
+  ripple += vec2(fbm(uv * 5.0 + vec2(t * 0.12, t * 0.05)) - 0.5, 0.0) * 0.008;
+  ripple *= 1.0 + 1.7 * foam;
+  vec2 d = mix(ripple, drift, sky) * m;
+  vec3 c = texture2D(img, clamp(uv + d, 0.0, 1.0)).rgb;
+  float water = m * (1.0 - sky);
+  // Light catching the water, and the white of a breaking wave swelling and fading.
+  float glint = pow(n(vec2(uv.x * 90.0 + t * 1.3, uv.y * 240.0 - t * 1.9)), 9.0);
+  c += glint * 0.26 * water;
+  c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - t * 0.55)) - 0.45) * 0.2 * foam * water;
+  // Big clouds brighten and dim a little as they pass.
+  c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.09 * cloud * m * sky;
+  gl_FragColor = vec4(c, 1.0);
+}`;
 const FRAG = `
 precision mediump float;
 varying vec2 v;
@@ -59,6 +87,19 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
     const rough = Math.abs(lum - (at(x + 1, y, 0) + at(x + 1, y, 1) + at(x + 1, y, 2)) / 3) + Math.abs(lum - (at(x, y + 1, 0) + at(x, y + 1, 1) + at(x, y + 1, 2)) / 3);
     const openSky = y < n * 0.5 && lum > 105 && rough < 9;
     m[y * n + x] = blue ? 1 : openSky ? 0.85 : 0;
+  }
+  // The white of a breaking wave is not blue, but it belongs to the water around it.
+  const first = m.slice();
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (first[y * n + x]! > 0) continue;
+    const r = at(x, y, 0), g = at(x, y, 1), b = at(x, y, 2);
+    if ((r + g + b) / 3 < 150 || Math.abs(r - b) > 28) continue;
+    let near = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < n && yy < n && first[yy * n + xx]! >= 1) near++;
+    }
+    if (near >= 8) m[y * n + x] = 1;
   }
   // Keep only areas that behave like sky or open water: joined to the top edge, or large.
   // A blue wall, roof or car is a small island in the picture and stays still.
