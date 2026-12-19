@@ -15,7 +15,7 @@ export const SITE_URL = "https://johnstonlane.com";
 export type DestinationInfo = { slug: string; name: "Gulf Coast" | "Smoky Mountains" | "Broken Bow"; places: string; line: string; photo: string; center: [number, number]; zoom: number; motion?: PhotoTuning };
 export const DESTINATIONS: DestinationInfo[] = [
   { slug: "gulf-coast", name: "Gulf Coast", places: "Galveston, Crystal Beach, Jamaica Beach", line: "Beach homes in Galveston, Crystal Beach and Jamaica Beach.", photo: asset("/__l5e/assets-v1/48a378df-21ed-4b63-8c19-24924ff317b3/gulf-coast.jpg"), center: [-94.8, 29.33], zoom: 9.2 },
-  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: asset("/__l5e/assets-v1/ed8d636d-9035-47b9-a5bb-74c777126ef9/smoky-mountains.jpg"), center: [-83.55, 35.79], zoom: 9.5, motion: { speed: 0.5, strength: 0.6, reverse: true } },
+  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: asset("/__l5e/assets-v1/ed8d636d-9035-47b9-a5bb-74c777126ef9/smoky-mountains.jpg"), center: [-83.55, 35.79], zoom: 9.5, motion: { speed: 0.5, strength: 0.6, reverse: true, glide: true } },
   { slug: "broken-bow", name: "Broken Bow", places: "Hochatown, Broken Bow Lake", line: "Cabins near Hochatown and Broken Bow Lake.", photo: asset("/__l5e/assets-v1/875cba2b-afbd-412c-ab28-8083bb6998c9/broken-bow.jpg"), center: [-94.75, 34.15], zoom: 10 },
 ];
 
