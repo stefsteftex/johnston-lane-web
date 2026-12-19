@@ -69,7 +69,9 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
     // Smooth, bright areas in the upper half are sky even when they are not blue (sunsets, overcast).
     const rough = Math.abs(lum - (at(x + 1, y, 0) + at(x + 1, y, 1) + at(x + 1, y, 2)) / 3) + Math.abs(lum - (at(x, y + 1, 0) + at(x, y + 1, 1) + at(x, y + 1, 2)) / 3);
     const openSky = y < n * 0.5 && lum > 105 && rough < 9;
-    m[y * n + x] = blue ? 1 : openSky ? 0.85 : 0;
+    // Gulf water is often grey-green rather than blue: cool, low-colour, mid-brightness.
+    const grey = lum > 80 && lum < 190 && b >= r - 6 && g >= r - 6 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
+    m[y * n + x] = blue ? 1 : openSky ? 0.85 : grey ? 0.6 : 0;
   }
   // The white of a breaking wave is not blue, but it belongs to the water around it.
   const first = m.slice();
@@ -80,7 +82,7 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
     let near = 0;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const xx = x + dx, yy = y + dy;
-      if (xx >= 0 && yy >= 0 && xx < n && yy < n && first[yy * n + xx]! >= 1) near++;
+      if (xx >= 0 && yy >= 0 && xx < n && yy < n && first[yy * n + xx]! >= 0.6) near++;
     }
     if (near >= 8) m[y * n + x] = 1;
   }
@@ -91,12 +93,14 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
   for (let i = 0; i < n * n; i++) {
     if (m[i] === 0 || label[i] !== -1) continue;
     const id = keep.length, stack = [i];
-    let area = 0, top = false;
+    let area = 0, top = false, edge = false, greys = 0;
     label[i] = id;
     while (stack.length) {
       const c = stack.pop()!, cx = c % n, cy = (c - cx) / n;
       area++;
+      if (m[c]! < 0.7) greys++;
       if (cy === 0) top = true;
+      if (cy === 0 || cx === 0 || cx === n - 1) edge = true;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         const x = cx + dx, y = cy + dy;
         if (x < 0 || y < 0 || x >= n || y >= n) continue;
@@ -104,9 +108,12 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
         if (m[j] !== 0 && label[j] === -1) { label[j] = id; stack.push(j); }
       }
     }
-    keep.push(top ? area > n * n * 0.02 : area > n * n * 0.1);
+    // Grey areas must be big and run off the frame, like a sea, before they are allowed to move:
+    // that keeps grey roofs, roads and walls still.
+    const mostlyGrey = greys > area * 0.6;
+    keep.push(mostlyGrey ? edge && area > n * n * 0.28 : top ? area > n * n * 0.02 : area > n * n * 0.1);
   }
-  for (let i = 0; i < n * n; i++) if (label[i] !== -1 && !keep[label[i]!]) m[i] = 0;
+  for (let i = 0; i < n * n; i++) if (label[i] !== -1) m[i] = keep[label[i]!] ? Math.max(m[i]!, 0.9) : 0;
   // Soften the edges so nothing tears where water meets land.
   for (let pass = 0; pass < 3; pass++) {
     const out = new Float32Array(n * n);
