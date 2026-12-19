@@ -58,7 +58,7 @@ export default function ManagementPage() {
       </section>
       <section className="wrap grid gap-14 py-28 lg:grid-cols-[1.2fr_1fr]">
         <div><h2 className="display text-[clamp(2.4rem,5vw,4.2rem)]">Common questions</h2><div className="mt-10"><Faq items={MGMT_FAQ} /></div>
-          <Link href="/owners/projector" className="btn btn-ink mt-10">Get an instant rental projection</Link></div>
+          <Link href="/owners/projector" className="btn btn-brass mt-10">Get an instant rental projection</Link></div>
         <EstimateForm />
       </section>
     </>

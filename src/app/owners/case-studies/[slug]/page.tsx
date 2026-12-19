@@ -38,7 +38,7 @@ export default async function CasePage({ params }: Props) {
           <p className="mt-12 max-w-[60ch] text-xl text-olive">{c.text}</p>
           <div className="mt-10 flex flex-wrap gap-4">
             {home && <Link href={`/stays/${home.slug}`} className="btn btn-line">See the residence</Link>}
-            <Link href="/owners/projector" className="btn btn-ink">Get an instant rental projection</Link>
+            <Link href="/owners/projector" className="btn btn-brass">Get an instant rental projection</Link>
           </div>
           <p className="mt-10 text-sm text-olive">Figures are annual gross revenue.</p>
         </div>

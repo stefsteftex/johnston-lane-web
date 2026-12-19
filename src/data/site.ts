@@ -1,8 +1,16 @@
 // Team, phone lines and destinations carried over from the Lovable site on Dec 19, 2026.
 // Keep the team list exactly as the owner supplied it.
-const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "https://johnstonlane.com";
-/** Brand, team and destination images still live on the old site; copy them into /public before cutover. */
+import { guestyPhoto, LISTING_PHOTO } from "./homes";
+
+/**
+ * Team portraits load from this site's own /public folder (public/team/...). johnstonlane.com now serves this site,
+ * so the old Lovable addresses no longer exist. NEXT_PUBLIC_ASSET_BASE can point somewhere else if the files live elsewhere.
+ */
+const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "";
 export const asset = (path: string) => (path.startsWith("http") ? path : `${ASSET_BASE}${path}`);
+
+/** A home's photograph from Guesty's image host, by slug and position in its gallery. */
+const homePhoto = (slug: string, n = 0, width = 2000) => { const p = LISTING_PHOTO(slug, n); return p ? guestyPhoto(p.listingId, p.photoId, width) : ""; };
 
 export const PHONES = {
   reservations: { label: "Reservations", display: "(409) 255-0360", tel: "+14092550360" },
@@ -13,11 +21,24 @@ export const RESERVATIONS_EMAIL = "reservations@johnstonlane.com";
 export const SITE_URL = "https://johnstonlane.com";
 
 export type DestinationInfo = { slug: string; name: "Gulf Coast" | "Smoky Mountains" | "Broken Bow"; places: string; line: string; photo: string; center: [number, number]; zoom: number; motion?: PhotoTuning };
+// Destination photographs are real homes in each place, served by Guesty, so they cannot break when a domain moves.
 export const DESTINATIONS: DestinationInfo[] = [
-  { slug: "gulf-coast", name: "Gulf Coast", places: "Galveston, Crystal Beach, Jamaica Beach", line: "Beach homes in Galveston, Crystal Beach and Jamaica Beach.", photo: asset("/__l5e/assets-v1/48a378df-21ed-4b63-8c19-24924ff317b3/gulf-coast.jpg"), center: [-94.8, 29.33], zoom: 9.2 },
-  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: asset("/__l5e/assets-v1/ed8d636d-9035-47b9-a5bb-74c777126ef9/smoky-mountains.jpg"), center: [-83.55, 35.79], zoom: 9.5, motion: { speed: 0.5, strength: 0.6, reverse: true, glide: true } },
-  { slug: "broken-bow", name: "Broken Bow", places: "Hochatown, Broken Bow Lake", line: "Cabins near Hochatown and Broken Bow Lake.", photo: asset("/__l5e/assets-v1/875cba2b-afbd-412c-ab28-8083bb6998c9/broken-bow.jpg"), center: [-94.75, 34.15], zoom: 10 },
+  { slug: "gulf-coast", name: "Gulf Coast", places: "Galveston, Crystal Beach, Jamaica Beach", line: "Beach homes in Galveston, Crystal Beach and Jamaica Beach.", photo: homePhoto("23-yards-to-the-sea"), center: [-94.8, 29.33], zoom: 9.2 },
+  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: homePhoto("clouds-and-mountains-lodge"), center: [-83.55, 35.79], zoom: 9.5, motion: { speed: 0.5, strength: 0.6, reverse: true, glide: true } },
+  { slug: "broken-bow", name: "Broken Bow", places: "Hochatown, Broken Bow Lake", line: "Cabins near Hochatown and Broken Bow Lake.", photo: homePhoto("inspiration-point"), center: [-94.75, 34.15], zoom: 10, motion: { glide: true, speed: 0.5 } },
 ];
+
+/**
+ * Homes in the moving photo strip on the home page, in order. Picked by hand so every frame is a clean lead photograph:
+ * no collages, lettering or map pins. Swap any slug here to change the strip.
+ */
+export const FILMSTRIP = [
+  "bay-dream-believer", "58-steps-to-the-sea", "peachtree-cottage", "the-smoky-mountain-megalodge", "chiquita-bay", "breezy-days",
+  "emerald-isle", "coral-breeze", "inspiration-point", "dunes-delight", "moes-bahama-mama", "kokomo",
+];
+
+/** Destination residence counts are shown only from this many up; a lone home reads as thin rather than exclusive. */
+export const MIN_COUNT_SHOWN = 5;
 
 export type Dept = { key: string; name: string; sub: string };
 export const DEPTS: Dept[] = [

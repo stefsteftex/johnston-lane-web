@@ -5,9 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { PHONES } from "@/data/site";
 import { fmt } from "@/lib/format";
+import { DateRange, nightsBetween, Stepper } from "./DateRange";
 import type { QuoteSummary } from "@/lib/guesty/policy";
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Sticky box on a residence page. Asks Guesty for a live price each time the dates change. */
 export function BookingBox({ listingId, slug, name, maxGuests, live, initial }: { listingId: string | null; slug: string; name: string; maxGuests: number; live: boolean; initial: { checkIn?: string; checkOut?: string; guests?: string } }) {
@@ -40,14 +39,13 @@ export function BookingBox({ listingId, slug, name, maxGuests, live, initial }: 
   const quote = current ? result.quote ?? null : null;
   const error = current ? result.error ?? "" : "";
   const busy = ready && !current;
-  const nights = ready ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000) : 0;
+  const nights = ready ? nightsBetween(checkIn, checkOut) : 0;
   return (
-    <aside aria-label={`Book ${name}`} className="lift bg-white/70 p-7 ring-1 ring-brass/40 backdrop-blur lg:sticky lg:top-28">
+    <aside id="book" aria-label={`Book ${name}`} className="lift scroll-mt-44 bg-white/75 p-7 ring-1 ring-brass/40 backdrop-blur lg:sticky lg:top-44">
       <h2 className="display text-3xl">Check your dates</h2>
-      <div className="mt-6 grid grid-cols-2 gap-5">
-        <label className="block"><span className="smallcaps text-olive">Arrive</span><input type="date" min={today()} value={checkIn} onChange={(e) => { setCheckIn(e.target.value); if (checkOut && checkOut <= e.target.value) setCheckOut(""); }} className="field" /></label>
-        <label className="block"><span className="smallcaps text-olive">Depart</span><input type="date" min={checkIn || today()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="field" /></label>
-        <label className="col-span-2 block"><span className="smallcaps text-olive">Guests</span><input type="number" min={1} max={maxGuests || 40} value={guests} onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 1))} className="field" /></label>
+      <div className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+        <div className="py-4"><DateRange checkIn={checkIn} checkOut={checkOut} onChange={(a, b) => { setCheckIn(a); setCheckOut(b); }} align="right" labelClass="smallcaps block text-olive" valueClass="mt-1 text-[1.05rem]" /></div>
+        <div className="py-4"><Stepper label="Guests" value={guests} onChange={setGuests} max={maxGuests || 40} labelClass="smallcaps block text-olive" valueClass="text-[1.05rem]" /></div>
       </div>
       <div className="mt-6 min-h-[7rem]" aria-live="polite">
         {!live && <p className="text-[0.95rem] text-olive">Live prices appear here once Guesty is connected. Until then, call Reservations at <a className="link" href={`tel:${PHONES.reservations.tel}`}>{PHONES.reservations.display}</a>.</p>}

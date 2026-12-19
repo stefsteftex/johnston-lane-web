@@ -70,5 +70,12 @@ export const SAMPLE_HOMES: Home[] = RAW_HOMES.split(";").flatMap((row) => {
   }];
 });
 
+/** The Guesty listing and photo IDs behind a home's nth photograph, from the carried-over inventory. */
+export const LISTING_PHOTO = (slug: string, n = 0) => {
+  const listingId = LISTING_IDS[slug];
+  const photoId = listingId ? PHOTO_IDS[listingId]?.[n] : undefined;
+  return listingId && photoId ? { listingId, photoId } : null;
+};
+
 export const FEATURED_SLUGS = ["beachfront-elegance", "the-elissa-house", "clouds-and-mountains-lodge"];
 export const SLUG_BY_LISTING = Object.fromEntries(Object.entries(LISTING_IDS).map(([slug, id]) => [id, slug]));

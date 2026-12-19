@@ -46,7 +46,7 @@ export default async function DestinationPage({ params }: Props) {
           <Rise lines={[`Own a home in`, `${soon.name}?`]} className="display text-[clamp(2.6rem,6vw,5rem)]" />
           <div>
             <p className="text-xl text-olive">Every Johnston Lane residence joined because its owner asked. If yours is in {soon.name}, talk to Sales about being among the first.</p>
-            <a href={`tel:${PHONES.sales.tel}`} className="btn btn-ink mt-8">Call Sales {PHONES.sales.display}</a>
+            <a href={`tel:${PHONES.sales.tel}`} className="btn btn-line mt-8">Call Sales {PHONES.sales.display}</a>
           </div>
         </section>
         <p className="wrap pb-16 text-xs text-olive">Photograph by <a className="underline" href={`${soon.credit.url}?utm_source=johnston_lane&utm_medium=referral`} target="_blank" rel="noopener noreferrer">{soon.credit.name}</a> on Unsplash</p>

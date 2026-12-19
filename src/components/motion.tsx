@@ -41,7 +41,7 @@ export function Rise({ lines, className = "", as: Tag = "h2", delay = 0 }: { lin
       {lines.map((line, i) => (
         <span key={line} aria-hidden="true" className="block overflow-hidden pb-[0.14em]">
           <motion.span className="block" initial={reduce ? false : { y: "115%" }} animate={seen || reduce ? { y: 0 } : undefined}
-            transition={{ duration: 1, ease: EASE, delay: delay + i * 0.12 }}>{line}</motion.span>
+            transition={{ duration: 1, ease: EASE, delay: delay + i * 0.12 }}>{line}{i < lines.length - 1 ? " " : ""}</motion.span>
         </span>
       ))}
     </Tag>
@@ -55,7 +55,7 @@ export function Tilt({ children, className = "" }: { children: ReactNode; classN
   const ry = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
   const gx = useMotionValue(50), gy = useMotionValue(50);
   const glow = useTransform([gx, gy], ([x, y]) => `radial-gradient(420px circle at ${x}% ${y}%, rgb(226 204 155 / 0.28), transparent 60%)`);
-  if (reduce) return <div className={className}>{children}</div>;
+  if (reduce) return <div className={`relative ${className}`}>{children}</div>;
   return (
     <motion.div className={`relative ${className}`} style={{ rotateX: rx, rotateY: ry, transformPerspective: 1100 }}
       onPointerMove={(e) => {
@@ -71,15 +71,22 @@ export function Tilt({ children, className = "" }: { children: ReactNode; classN
   );
 }
 
-/** A figure that counts up once when it comes into view. */
+/** A figure that counts up once when it comes into view. The real figure is in the page itself (for search engines,
+ * link previews and anyone without scripts); it drops to zero only while it is still below the screen. */
 export function Counter({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const seen = useInView(ref, { once: true });
+  const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(to);
+  const armed = useRef(false);
   useEffect(() => {
-    if (!seen) return;
-    if (reduce) return;
+    const el = ref.current;
+    if (reduce || !el) return;
+    // Only arm the count when the figure starts out below the screen, so nobody sees it jump back to zero.
+    if (el.getBoundingClientRect().top > window.innerHeight) { armed.current = true; const f = requestAnimationFrame(() => setValue(0)); return () => cancelAnimationFrame(f); }
+  }, [reduce]);
+  useEffect(() => {
+    if (!seen || reduce || !armed.current) return;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
@@ -90,7 +97,7 @@ export function Counter({ to, prefix = "", suffix = "" }: { to: number; prefix?:
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [seen, to, reduce]);
-  return <span ref={ref}>{prefix}{(reduce ? to : value).toLocaleString("en-US")}{suffix}</span>;
+  return <span ref={ref}>{prefix}{value.toLocaleString("en-US")}{suffix}</span>;
 }
 
 /** A brass rule that draws across as it enters view. */

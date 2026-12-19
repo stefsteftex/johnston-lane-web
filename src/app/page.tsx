@@ -5,9 +5,9 @@ import { DestinationsReel } from "@/components/DestinationsReel";
 import { ComingSoon } from "@/components/ComingSoon";
 import { Hero } from "@/components/Hero";
 import { HomeCard } from "@/components/HomeCard";
-import { Counter, DrawRule, Parallax, Rise, Unveil } from "@/components/motion";
+import { Counter, DrawRule, Parallax, Rise } from "@/components/motion";
 import { Cinema, Filmstrip } from "@/components/Moving";
-import { COMING_SOON, DESTINATIONS } from "@/data/site";
+import { COMING_SOON, DESTINATIONS, FILMSTRIP } from "@/data/site";
 import { getCatalog, getFeatured } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
@@ -17,9 +17,8 @@ export default async function HomePage() {
   const slides = featured.filter((h) => h.photos[0]).map((h) => ({ src: h.photos[0]!, name: h.name, place: h.place }));
   const reel = DESTINATIONS.map((d) => ({ ...d, count: homes.filter((h) => h.destination === d.name).length }));
   const pick = (slug: string, n = 0) => homes.find((h) => h.slug === slug)?.photos[n];
-  const withPhotos = homes.filter((h) => h.photos.length);
-  // Every twelfth residence, so the strip moves through the whole collection rather than one street.
-  const frames = withPhotos.filter((_, i) => i % Math.max(1, Math.floor(withPhotos.length / 12)) === 0).slice(0, 12).map((h) => ({ src: h.photos[0]!, label: `${h.name}, ${h.town}`, href: `/stays/${h.slug}` }));
+  // A hand-picked strip (FILMSTRIP in data/site.ts), so every frame is a clean lead photograph.
+  const frames = FILMSTRIP.flatMap((slug) => { const h = homes.find((x) => x.slug === slug && x.photos[0]); return h ? [{ src: h.photos[0]!, label: `${h.name}, ${h.town}`, href: `/stays/${h.slug}` }] : []; });
   const breezy = homes.find((h) => h.slug === "breezy-days");
   return (
     <>
@@ -41,13 +40,15 @@ export default async function HomePage() {
 
       <section className="wrap py-28 md:py-40" aria-labelledby="featured-h">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <Rise lines={["Three residences", "to begin with."]} className="display text-[clamp(2.4rem,5vw,4.5rem)]" />
+          <Rise lines={["Start with", "one of these."]} className="display text-[clamp(2.4rem,5vw,4.5rem)]" />
           <Link href="/stays" className="btn btn-line">See all {residences(homes.length)}</Link>
         </div>
         <h2 id="featured-h" className="sr-only">Featured residences</h2>
         <DrawRule className="mt-10" />
-        <div className="mt-14 grid gap-x-10 gap-y-16 md:grid-cols-3">
-          {featured.map((h, i) => <div key={h.slug} className={i === 1 ? "md:mt-24" : ""}><HomeCard home={h} large /></div>)}
+        {/* One large and two beside it, rather than a third row of three equal cards. */}
+        <div className="mt-14 grid gap-x-12 gap-y-16 md:grid-cols-[1.35fr_1fr]">
+          {featured[0] && <div className="md:row-span-2"><HomeCard home={featured[0]} large /></div>}
+          {featured.slice(1, 3).map((h) => <div key={h.slug}><HomeCard home={h} wide /></div>)}
         </div>
       </section>
 
@@ -62,18 +63,21 @@ export default async function HomePage() {
             <Rise lines={["One house earned", "almost four times", "as much in a year."]} className="display text-[clamp(2.4rem,5vw,4.5rem)]" />
             <p className="mt-8 max-w-lg text-xl text-mist">Breezy Days in Crystal Beach was the first home the partners bought together. It earned about $40,000 a year. After around $25,000 in upgrades it brought in more than $158,000.</p>
             <dl className="mt-12 flex gap-14">
-              <div><dd className="display text-6xl text-mist"><Counter to={40} prefix="$" suffix="K" /></dd><dt className="mt-2 text-[0.95rem] text-mist">a year, before</dt></div>
-              <div><dd className="display text-6xl sheen-text"><Counter to={158} prefix="$" suffix="K+" /></dd><dt className="mt-2 text-[0.95rem] text-mist">in year one</dt></div>
+              <div className="flex flex-col-reverse"><dt className="mt-2 text-[0.95rem] text-mist">a year, before</dt><dd className="display text-6xl text-mist"><Counter to={40} prefix="$" suffix="K" /></dd></div>
+              <div className="flex flex-col-reverse"><dt className="mt-2 text-[0.95rem] text-mist">in year one</dt><dd className="display text-6xl sheen-text"><Counter to={158} prefix="$" suffix="K+" /></dd></div>
             </dl>
             <Link href="/owners" className="btn btn-brass mt-12">Own a home? Talk to us</Link>
           </div>
           <Parallax amount={40}>
-            <Unveil className="lift aspect-[4/5]"><LivingPhoto src={breezy?.photos[0]} alt="Breezy Days, a beachfront home in Crystal Beach" className="h-full w-full" /></Unveil>
+            <figure>
+              <div className="lift aspect-[4/5] overflow-hidden"><LivingPhoto src={breezy?.photos[0]} alt="Breezy Days, a beachfront home in Crystal Beach" className="h-full w-full" /></div>
+              <figcaption className="mt-3 text-sm text-mist">Breezy Days, Crystal Beach</figcaption>
+            </figure>
           </Parallax>
         </div>
       </section>
 
-      <Cinema src={pick("clouds-and-mountains-lodge", 1) ?? pick("clouds-and-mountains-lodge")} alt="Clouds and Mountains Lodge in the Smoky Mountains" align="center">
+      <Cinema src={pick("clouds-and-mountains-lodge", 1) ?? pick("clouds-and-mountains-lodge")} alt="Clouds and Mountains Lodge in the Smoky Mountains" align="center" scrim>
         <div className="text-center">
           <Rise lines={["Find the dates.", "We will have it ready."]} className="display mx-auto text-[clamp(2.8rem,7vw,6.5rem)]" />
           <Link href="/stays" className="btn btn-brass mt-12">Find a stay</Link>

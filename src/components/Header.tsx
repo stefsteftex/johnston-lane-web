@@ -17,7 +17,7 @@ const NAV = [
 
 export function Header() {
   const path = usePathname();
-  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path === "/terms" || path === "/privacy" || path.startsWith("/destinations/");
+  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path === "/terms" || path === "/privacy" || path.startsWith("/destinations/") || path.startsWith("/stays/");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -45,7 +45,7 @@ export function Header() {
         <div className="flex items-center gap-5">
           <Link href="/owners/portal" className="hidden text-[0.95rem] hover:text-brass-light 2xl:inline">Owner portal</Link>
           <a href={`tel:${PHONES.reservations.tel}`} className="hidden text-[0.95rem] xl:inline">{PHONES.reservations.display}</a>
-          <Link href="/stays" className={`btn hidden sm:inline-flex ${black ? "btn-brass" : clear ? "btn-glass" : "btn-ink"}`}>Find a stay</Link>
+          <Link href="/stays" className={`btn hidden sm:inline-flex ${clear ? "btn-glass" : "btn-brass"}`}>Find a stay</Link>
           <button type="button" className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
             <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "translate-y-[4px] rotate-45" : ""}`} />
             <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />

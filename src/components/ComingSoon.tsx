@@ -26,7 +26,7 @@ export function ComingSoon({ places }: { places: Place[] }) {
                   </span>
                 </Unveil>
               </Link>
-              <p className="mt-3 text-xs text-mist/70">Photograph by <a className="underline" href={`${p.credit.url}?utm_source=johnston_lane&utm_medium=referral`} target="_blank" rel="noopener noreferrer">{p.credit.name}</a> on Unsplash</p>
+              <p className="mt-3 text-sm text-mist">Photograph by <a className="underline" href={`${p.credit.url}?utm_source=johnston_lane&utm_medium=referral`} target="_blank" rel="noopener noreferrer">{p.credit.name}</a> on Unsplash</p>
             </li>
           ))}
         </ul>

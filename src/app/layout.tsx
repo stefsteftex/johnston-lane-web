@@ -13,7 +13,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Johnston Lane | Private residential rentals", template: "%s | Johnston Lane" },
   description: "Private residences on the Texas Gulf Coast, in the Smoky Mountains and at Broken Bow, kept to one written standard by the people who own the company.",
-  openGraph: { siteName: "Johnston Lane", type: "website" },
+  openGraph: { siteName: "Johnston Lane", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  // Only the production site is indexed. Vercel previews and the staging address stay out of search.
+  robots: process.env.VERCEL_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

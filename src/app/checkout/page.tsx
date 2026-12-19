@@ -21,7 +21,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <div className="wrap max-w-2xl py-24">
             <h1 className="display text-5xl">Checkout is not ready for this stay.</h1>
             <p className="mt-5 text-olive">Choose a residence and dates first, or call Reservations at <a className="link" href={`tel:${PHONES.reservations.tel}`}>{PHONES.reservations.display}</a>.</p>
-            <Link href="/stays" className="btn btn-ink mt-8">Find a stay</Link>
+            <Link href="/stays" className="btn btn-brass mt-8">Find a stay</Link>
           </div>
         )}
     </div>

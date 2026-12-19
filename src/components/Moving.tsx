@@ -6,7 +6,7 @@ import { useRef, type ReactNode } from "react";
 import { LivingPhoto, type PhotoMotion } from "./LivingPhoto";
 
 /** A full-width photograph that pushes in slowly and slides as the page moves past it. */
-export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "end", motion: tune }: { src?: string | null; alt: string; children?: ReactNode; height?: string; align?: "end" | "center"; motion?: PhotoMotion }) {
+export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "end", motion: tune, scrim = false }: { src?: string | null; alt: string; children?: ReactNode; height?: string; align?: "end" | "center"; motion?: PhotoMotion; scrim?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -18,6 +18,8 @@ export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "
         <LivingPhoto src={src} alt={alt} eager motion={tune} className="h-full w-full" />
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.45)_0%,rgb(18_18_16/0.05)_35%,rgb(18_18_16/0.3)_60%,rgb(18_18_16/0.88)_100%)]" />
+      {/* For centred words over a busy photograph: a soft dark pool behind them. */}
+      {scrim && <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_50%,rgb(18_18_16/0.7),rgb(18_18_16/0.25)_70%,transparent)]" />}
       {children && <div className="wrap relative py-16 [text-shadow:0_2px_28px_rgb(0_0_0/0.6)] md:py-24">{children}</div>}
     </section>
   );
