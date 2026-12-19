@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
-import { COMING_SOON, DESTINATIONS, SITE_URL } from "@/data/site";
+import { SAMPLE_HOMES } from "@/data/homes";
+import { indexablePaths } from "@/data/routes";
 import { getCatalog } from "@/lib/guesty/listings";
+import { absolute } from "@/lib/seo";
 
 export const revalidate = 3600;
 
+/** Every indexable page on the primary host: no redirects, no noindex pages, no query strings. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { homes } = await getCatalog();
-  const pages = ["", "/stays", "/destinations", "/about", "/team", "/owners", "/welcome"].map((p) => ({ url: `${SITE_URL}${p}` }));
-  return [...pages, ...[...DESTINATIONS, ...COMING_SOON].map((d) => ({ url: `${SITE_URL}/destinations/${d.slug}` })), ...homes.map((h) => ({ url: `${SITE_URL}/stays/${h.slug}` }))];
+  const slugs = [...new Set([...SAMPLE_HOMES.map((h) => h.slug), ...homes.map((h) => h.slug)])];
+  return indexablePaths(slugs).map((path) => ({ url: absolute(path) }));
 }

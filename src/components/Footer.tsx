@@ -17,6 +17,9 @@ export function Footer() {
           <Link href="/about" className="hover:text-brass-light">Our story</Link>
           <Link href="/team" className="hover:text-brass-light">Team</Link>
           <Link href="/owners" className="hover:text-brass-light">For owners</Link>
+          <Link href="/guide" className="hover:text-brass-light">The Guide</Link>
+          <Link href="/notes" className="hover:text-brass-light">Journal</Link>
+          <Link href="/the-lane" className="hover:text-brass-light">The Lane</Link>
         </nav>
         <ul className="flex flex-col gap-3 text-[0.95rem]">
           {Object.values(PHONES).map((p) => <li key={p.tel}><a href={`tel:${p.tel}`} className="hover:text-brass-light">{p.label} {p.display}</a></li>)}
@@ -27,6 +30,7 @@ export function Footer() {
       <div className="wrap flex flex-wrap justify-between gap-3 border-t border-ivory/10 py-6 text-sm text-mist">
         <p>Johnston Lane, formerly Southern Sands.</p>
         <p>Founded by Jason Johnston and Mark Lane.</p>
+        <nav aria-label="Legal" className="flex gap-6"><Link href="/privacy" className="hover:text-brass-light">Privacy policy</Link><Link href="/terms" className="hover:text-brass-light">Terms &amp; conditions</Link></nav>
       </div>
     </footer>
   );
