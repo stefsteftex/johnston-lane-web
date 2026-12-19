@@ -1,4 +1,4 @@
-import { Redis } from "@upstash/redis";
+import { redis } from "./redis";
 
 /**
  * Small key-value store shared by every server instance (Upstash Redis or Vercel KV).
@@ -13,17 +13,14 @@ export interface Store {
   del(key: string): Promise<void>;
 }
 
-const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-export const sharedStoreConfigured = Boolean(url && token);
+export const sharedStoreConfigured = redis !== null;
 
-function redisStore(): Store {
-  const redis = new Redis({ url: url!, token: token! });
+function redisStore(client: NonNullable<typeof redis>): Store {
   return {
-    get: async <T,>(key: string) => (await redis.get<T>(key)) ?? null,
-    set: async (key, value, ttl) => { await redis.set(key, value, { ex: ttl }); },
-    claim: async (key, ttl) => (await redis.set(key, 1, { nx: true, ex: ttl })) === "OK",
-    del: async (key) => { await redis.del(key); },
+    get: async <T,>(key: string) => (await client.get<T>(key)) ?? null,
+    set: async (key, value, ttl) => { await client.set(key, value, { ex: ttl }); },
+    claim: async (key, ttl) => (await client.set(key, 1, { nx: true, ex: ttl })) === "OK",
+    del: async (key) => { await client.del(key); },
   };
 }
 
@@ -44,4 +41,4 @@ function memoryStore(): Store {
 }
 
 const globalStore = globalThis as unknown as { __jlStore?: Store };
-export const store: Store = (globalStore.__jlStore ??= sharedStoreConfigured ? redisStore() : memoryStore());
+export const store: Store = (globalStore.__jlStore ??= redis ? redisStore(redis) : memoryStore());
