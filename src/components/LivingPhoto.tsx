@@ -85,7 +85,7 @@ void main(){
 }`;
 
 /** Marks the parts of a picture that are water or open sky, on a coarse grid. */
-function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
+function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uint8Array | null {
   const canvas = document.createElement("canvas");
   canvas.width = n; canvas.height = n;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -149,6 +149,12 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
     keep.push(mostlyGrey ? edge && area > n * n * 0.28 : top ? area > n * n * 0.02 : area > n * n * 0.1);
   }
   for (let i = 0; i < n * n; i++) if (label[i] !== -1) m[i] = keep[label[i]!] ? Math.max(m[i]!, 0.9) : 0;
+  // Areas marked to stay still for this photograph (a skyline, a tower) never move, whatever their colour.
+  for (const [x0, y0, x1, y1] of still) {
+    for (let y = Math.floor(y0! * n); y < Math.ceil(y1! * n); y++) for (let x = Math.floor(x0! * n); x < Math.ceil(x1! * n); x++) {
+      if (x >= 0 && y >= 0 && x < n && y < n) m[y * n + x] = 0;
+    }
+  }
   // Soften the edges so nothing tears where water meets land.
   for (let pass = 0; pass < 5; pass++) {
     const out = new Float32Array(n * n);
@@ -171,7 +177,9 @@ let live = 0;
 /** Per-photograph tuning: pace and reach relative to the site default, and whether it runs the other way. */
 export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean;
   /** A car driving away along a road: where it starts and ends (fractions of the picture, from the top left) and its width at each end (fraction of the picture's height). */
-  car?: { from: [number, number]; to: [number, number]; width: [number, number] } };
+  car?: { from: [number, number]; to: [number, number]; width: [number, number] };
+  /** Boxes that must never move, as [left, top, right, bottom] fractions of the picture. */
+  still?: number[][] };
 
 export function LivingPhoto({ src, alt, className = "", eager = false, motion }: { src?: string | null; alt: string; className?: string; eager?: boolean; motion?: PhotoMotion }) {
   const pace = (motion?.speed ?? 1) * (motion?.reverse ? -1 : 1);
@@ -179,6 +187,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
   const surge = motion?.surge ? 1 : 0;
   const glide = motion?.glide ? 1 : 0;
   const car = motion?.car;
+  const stillKey = JSON.stringify(motion?.still ?? []);
   const carKey = car ? [...car.from, ...car.to, ...car.width].join(",") : "";
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -268,13 +277,13 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
       const loading = new Image();
       loading.crossOrigin = "anonymous";
       loading.decoding = "async";
-      loading.onload = () => { image = loading; mask = fluidMask(loading); begin(); };
+      loading.onload = () => { image = loading; mask = fluidMask(loading, JSON.parse(stillKey) as number[][]); begin(); };
       loading.src = src;
       image = null;
     }, { rootMargin: "60px" });
     watch.observe(box);
     return () => { watch.disconnect(); stop?.(); };
-  }, [src, reduce, pace, reach, surge, glide, carKey]);
+  }, [src, reduce, pace, reach, surge, glide, carKey, stillKey]);
 
   return (
     <div ref={boxRef} className={`relative overflow-hidden ${className}`}>
