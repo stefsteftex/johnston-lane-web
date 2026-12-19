@@ -24,7 +24,7 @@ export default async function AboutPage() {
         <Rise as="h1" lines={["Built by owners.", "For owners."]} className="display text-[clamp(3.4rem,10vw,9rem)]" />
         <p className="mt-8 max-w-2xl text-xl text-mist">This started with one beach house and a spreadsheet. Here is how it became Johnston Lane.</p>
       </Cinema>
-      <section className="wrap py-10" aria-labelledby="story-h">
+      <section aria-labelledby="story-h">
         <h2 id="story-h" className="sr-only">How it started</h2>
         <Story chapters={CHAPTERS} photos={photos} />
       </section>
@@ -35,7 +35,7 @@ export default async function AboutPage() {
           <div><p className="display text-[clamp(4rem,9vw,8rem)] sheen-text"><Counter to={0} /></p><p className="mt-2 text-mist">acquisitions</p></div>
         </div>
       </section>
-      <section className="wrap py-28">
+      <section className="bg-olive py-28 text-ivory"><div className="wrap">
         <Rise lines={["The partners."]} className="display text-[clamp(2.6rem,6vw,5rem)]" />
         <DrawRule className="mt-8" />
         <div className="mt-14 grid gap-16 md:grid-cols-2">
@@ -44,18 +44,18 @@ export default async function AboutPage() {
               <Photo src={asset(p.photo)} alt={`Portrait of ${p.name}`} className="lift aspect-[4/5] w-full" />
               <div>
                 <h3 className="display text-5xl">{p.name}</h3>
-                <p className="mt-2 text-[0.95rem] text-brass-deep">Managing Partner</p>
-                <blockquote className="mt-5 text-olive">“{p.quote}”</blockquote>
+                <p className="mt-2 text-[0.95rem] text-brass-light">Managing Partner</p>
+                <blockquote className="mt-5 text-ivory/85">“{p.quote}”</blockquote>
               </div>
             </article>
           ))}
         </div>
-        <Link href="/team" className="btn btn-line mt-14">Meet the whole team</Link>
-      </section>
-      <section className="wrap pb-28">
+        <Link href="/team" className="btn btn-brass mt-14">Meet the whole team</Link>
+      </div></section>
+      <section className="wrap py-28">
         <h2 className="display text-[clamp(2.2rem,4vw,3.5rem)]">What we stand on</h2>
         <ul className="mt-10 grid gap-px bg-brass/40 md:grid-cols-3">
-          {VALUES.map((v) => <li key={v} className="display bg-ivory p-10 text-3xl">{v}</li>)}
+          {VALUES.map((v, i) => <li key={v} className={`display p-10 text-3xl text-ivory ${["bg-ink", "bg-[#3d4a4f]", "bg-brass-deep"][i % 3]}`}>{v}</li>)}
         </ul>
       </section>
       <section id="contact" className="bg-stone/60 py-28">
