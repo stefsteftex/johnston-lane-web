@@ -86,7 +86,7 @@ export default async function DestinationPage({ params }: Props) {
       <section className="wrap pb-24 md:pb-32" aria-labelledby="map-h">
         <h2 id="map-h" className="display text-[clamp(2.2rem,4.6vw,3.8rem)]">Where our residences are</h2>
         <p className="mt-3 max-w-2xl text-olive">Every Johnston Lane residence in {d.name}. Choose a pin to see the home.</p>
-        <div className="mt-8"><AreaMap homes={here} /></div>
+        <div className="mt-8"><AreaMap homes={here} label={towns[0] ? `${towns[0].town}, ${here[0]?.place.split(", ").pop() ?? ""}` : d.name} /></div>
       </section>
 
       {towns.length > 1 && (
