@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { residences } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { HomeCard } from "@/components/HomeCard";
 import { Cinema, Filmstrip } from "@/components/Moving";
@@ -68,12 +69,12 @@ export default async function DestinationPage({ params }: Props) {
       <Cinema src={d.photo} alt={`${d.name}: ${d.places}`} height="min-h-[100svh]">
         <Rise as="h1" lines={[d.name]} className="display text-[clamp(3.6rem,12vw,11rem)]" />
         <p className="mt-3 max-w-xl text-2xl text-mist">{d.line}</p>
-        <Link href={q} className="btn btn-brass mt-10">See {here.length} residences</Link>
+        <Link href={q} className="btn btn-brass mt-10">See {residences(here.length)}</Link>
       </Cinema>
 
       <section className="wrap py-24 md:py-32">
         <dl className="grid gap-10 sm:grid-cols-3">
-          <div><dd className="display text-[clamp(4rem,9vw,8rem)] sheen-text"><Counter to={here.length} /></dd><dt className="text-olive">residences</dt></div>
+          <div><dd className="display text-[clamp(4rem,9vw,8rem)] sheen-text"><Counter to={here.length} /></dd><dt className="text-olive">{here.length === 1 ? "residence" : "residences"}</dt></div>
           <div><dd className="display text-[clamp(4rem,9vw,8rem)] sheen-text"><Counter to={towns.length} /></dd><dt className="text-olive">{towns.length === 1 ? "area" : "towns"}</dt></div>
           {largest && <div><dd className="display text-[clamp(4rem,9vw,8rem)] sheen-text"><Counter to={largest.sleeps} /></dd><dt className="text-olive">guests in the largest, <Link className="link" href={`/stays/${largest.slug}`}>{largest.name}</Link></dt></div>}
         </dl>

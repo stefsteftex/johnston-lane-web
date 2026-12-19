@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { residences } from "@/lib/format";
 import { Parallax, Rise, Unveil } from "@/components/motion";
 import { Photo } from "@/components/Photo";
 import { ComingSoon } from "@/components/ComingSoon";
@@ -27,7 +28,7 @@ export default async function DestinationsPage() {
               <h2 className="display text-[clamp(2.8rem,6vw,5.5rem)]">{d.name}</h2>
               <p className="mt-3 text-brass-deep">{d.places}</p>
               <p className="mt-5 max-w-md text-xl text-olive">{d.line}</p>
-              <Link href={`/stays?place=${encodeURIComponent(d.name)}`} className="btn btn-ink mt-9">See {count} residences</Link>
+              <Link href={`/stays?place=${encodeURIComponent(d.name)}`} className="btn btn-ink mt-9">See {residences(count)}</Link>
               <Link href={`/destinations/${d.slug}`} className="link ml-6 text-[0.95rem]">About {d.name}</Link>
             </div>
           </section>

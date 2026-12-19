@@ -16,7 +16,7 @@ const NAV = [
 
 export function Header() {
   const path = usePathname();
-  const overPhoto = path === "/" || path === "/welcome";
+  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path.startsWith("/destinations/");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {

@@ -48,7 +48,7 @@ function Panel({ d, stacked = false }: { d: Item; stacked?: boolean }) {
           <h3 className="display text-[clamp(2.6rem,7vw,7rem)]">{d.name}</h3>
           <p className="mt-2 max-w-md text-lg text-mist">{d.line}</p>
         </div>
-        <p className="text-right"><span className="display block text-6xl sheen-text">{d.count}</span><span className="text-[0.95rem] text-mist">residences</span></p>
+        <p className="text-right"><span className="display block text-6xl sheen-text">{d.count}</span><span className="text-[0.95rem] text-mist">{d.count === 1 ? "residence" : "residences"}</span></p>
       </div>
     </Link>
   );

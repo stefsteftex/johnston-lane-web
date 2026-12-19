@@ -18,7 +18,7 @@ export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "
         <Photo src={src} alt={alt} eager className="h-full w-full" />
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.45)_0%,rgb(18_18_16/0.05)_35%,rgb(18_18_16/0.3)_60%,rgb(18_18_16/0.88)_100%)]" />
-      {children && <div className="wrap relative py-16 md:py-24">{children}</div>}
+      {children && <div className="wrap relative py-16 [text-shadow:0_2px_28px_rgb(0_0_0/0.6)] md:py-24">{children}</div>}
     </section>
   );
 }

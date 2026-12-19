@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { residences } from "@/lib/format";
 import { DestinationsReel } from "@/components/DestinationsReel";
 import { ComingSoon } from "@/components/ComingSoon";
 import { Hero } from "@/components/Hero";
@@ -41,7 +42,7 @@ export default async function HomePage() {
       <section className="wrap py-28 md:py-40" aria-labelledby="featured-h">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Rise lines={["Three residences", "to begin with."]} className="display text-[clamp(2.4rem,5vw,4.5rem)]" />
-          <Link href="/stays" className="btn btn-line">See all {homes.length} residences</Link>
+          <Link href="/stays" className="btn btn-line">See all {residences(homes.length)}</Link>
         </div>
         <h2 id="featured-h" className="sr-only">Featured residences</h2>
         <DrawRule className="mt-10" />
