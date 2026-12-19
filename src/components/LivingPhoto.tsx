@@ -30,7 +30,7 @@ void main(){
   float cloud = smoothstep(0.5, 0.82, lum);
   float foam = smoothstep(0.52, 0.82, lum);
   // Sky: clouds slide and reshape, slowly.
-  vec2 a = uv * 2.2 + vec2(t * 0.035, 0.0);
+  vec2 a = uv * 2.2 + vec2(t * 0.055, t * 0.012);
   vec2 drift = vec2(fbm(a) - 0.5, fbm(a + 11.3) - 0.5) * vec2(0.026, 0.011) * (1.0 + 1.4 * cloud);
   // Water: a slow swell rolling in, with shorter ripples on top.
   float swell = sin(uv.y * 24.0 - t * 0.7 + fbm(uv * 3.0) * 4.0);
@@ -39,15 +39,15 @@ void main(){
   ripple += vec2(swell * 0.0045, swell * 0.0022);
   ripple += vec2(fbm(uv * 5.0 + vec2(t * 0.12, t * 0.05)) - 0.5, 0.0) * 0.008;
   ripple *= 1.0 + 1.7 * foam;
-  vec2 d = mix(ripple, drift, sky) * m;
+  vec2 d = mix(ripple, drift, sky) * m * 1.5;
   vec3 c = texture2D(img, clamp(uv + d, 0.0, 1.0)).rgb;
   float water = m * (1.0 - sky);
   // Light catching the water, and the white of a breaking wave swelling and fading.
   float glint = pow(n(vec2(uv.x * 90.0 + t * 1.3, uv.y * 240.0 - t * 1.9)), 9.0);
-  c += glint * 0.26 * water;
-  c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - t * 0.55)) - 0.45) * 0.2 * foam * water;
+  c += glint * 0.32 * water;
+  c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - t * 0.55)) - 0.45) * 0.28 * foam * water;
   // Big clouds brighten and dim a little as they pass.
-  c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.09 * cloud * m * sky;
+  c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.13 * cloud * m * sky;
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -130,6 +130,7 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
 
 // Browsers allow only a limited number of WebGL pictures at once, so each one runs only while it is on screen.
 const MAX_LIVE = 10;
+const SPEED = 1.7;
 let live = 0;
 
 export function LivingPhoto({ src, alt, className = "", eager = false }: { src?: string | null; alt: string; className?: string; eager?: boolean }) {
@@ -194,7 +195,8 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
         const sx = w / (img.naturalWidth * scale), sy = hgt / (img.naturalHeight * scale);
         gl.uniform2f(uSize, sx, sy);
         gl.uniform2f(uOffset, (1 - sx) / 2, (1 - sy) / 2);
-        gl.uniform1f(uT, now / 1000);
+        // Pace of the whole effect. Raise or lower this one number to speed everything up or slow it down.
+        gl.uniform1f(uT, (now / 1000) * SPEED);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         frame = requestAnimationFrame(draw);
       };
