@@ -26,7 +26,7 @@ function Pins({ homes, hovered, query, onBounds, fitAll = false }: Props) {
   const placed = useMemo(() => homes.filter((h) => Number.isFinite(h.lat) && Number.isFinite(h.lng)), [homes]);
   const bySlug = useMemo(() => Object.fromEntries(placed.map((h) => [h.slug, h])), [placed]);
   const index = useMemo(() => {
-    const sc = new Supercluster<{ slug: string }>({ radius: 90, maxZoom: 11 });
+    const sc = new Supercluster<{ slug: string }>({ radius: 110, maxZoom: 11 });
     sc.load(placed.map((h) => ({ type: "Feature" as const, properties: { slug: h.slug }, geometry: { type: "Point" as const, coordinates: [h.lng!, h.lat!] } })));
     return sc;
   }, [placed]);
@@ -64,7 +64,7 @@ function Pins({ homes, hovered, query, onBounds, fitAll = false }: Props) {
     const read = () => {
       const b = map.getBounds()?.toJSON();
       if (!b) return;
-      setView({ box: b, zoom: Math.round(map.getZoom() ?? 6) });
+      setView({ box: b, zoom: Math.floor(map.getZoom() ?? 6) });
       if (moved.current) { moved.current = false; onBounds?.(b); }
     };
     const idle = map.addListener("idle", read);
