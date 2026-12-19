@@ -1,3 +1,4 @@
+import { HomeMap } from "@/components/Maps";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,6 +59,11 @@ export default async function StayPage({ params, searchParams }: Props) {
         </div>
         <BookingBox listingId={home.listingId} slug={home.slug} name={home.name} maxGuests={home.sleeps} live={live} initial={{ checkIn: one("checkIn"), checkOut: one("checkOut"), guests: one("guests") }} />
       </div>
+      <section className="wrap pb-24" aria-labelledby="where-h">
+        <h2 id="where-h" className="display text-[clamp(2rem,4vw,3.2rem)]">Where it is</h2>
+        <p className="mt-3 max-w-2xl text-olive">{home.approximate ? `${home.name} is in ${home.place}. The ring shows the area; the exact address is sent with your booking confirmation.` : `${home.name}, ${home.place}.`}</p>
+        <div className="mt-8"><HomeMap home={home} /></div>
+      </section>
       {nearby.length > 0 && (
         <section className="bg-stone/60 py-24" aria-labelledby="nearby-h">
           <div className="wrap">

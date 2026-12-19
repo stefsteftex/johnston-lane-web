@@ -13,7 +13,7 @@ const STYLE = process.env.NEXT_PUBLIC_MAPBOX_STYLE || "mapbox://styles/mapbox/li
 export type Bounds = { west: number; south: number; east: number; north: number };
 
 /** Split-view map: numbered clusters when zoomed out, rate pins up close, in step with the list beside it. */
-export default function MapView({ homes, hovered, query, onBounds }: { homes: Home[]; hovered: string | null; query: string; onBounds?: (b: Bounds) => void }) {
+export default function MapView({ homes, hovered, query, onBounds, fitAll = false }: { homes: Home[]; hovered: string | null; query: string; onBounds?: (b: Bounds) => void; fitAll?: boolean }) {
   const ref = useRef<MapRef>(null);
   const [visible, setVisible] = useState<string[]>([]);
   const [open, setOpen] = useState<Home | null>(null);
@@ -31,7 +31,7 @@ export default function MapView({ homes, hovered, query, onBounds }: { homes: Ho
     return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]] as [[number, number], [number, number]];
   };
   const [wide, setWide] = useState(false);
-  const fit = useCallback((everything = false) => {
+  const fit = useCallback((everything = fitAll) => {
     const map = ref.current;
     if (!map || !placed.length) return;
     let list = placed;
@@ -43,7 +43,7 @@ export default function MapView({ homes, hovered, query, onBounds }: { homes: Ho
     }
     setWide(everything || list.length === placed.length);
     map.fitBounds(box(list), { padding: 60, maxZoom: 13, duration: 700 });
-  }, [placed]);
+  }, [placed, fitAll]);
   // The map cannot be dragged away from where the homes are.
   const limits = useMemo(() => {
     if (!placed.length) return undefined;

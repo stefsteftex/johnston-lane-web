@@ -1,3 +1,4 @@
+import { AreaMap } from "@/components/Maps";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { residences } from "@/lib/format";
@@ -81,6 +82,12 @@ export default async function DestinationPage({ params }: Props) {
       </section>
 
       {frames.length > 3 && <Filmstrip frames={frames} />}
+
+      <section className="wrap pb-24 md:pb-32" aria-labelledby="map-h">
+        <h2 id="map-h" className="display text-[clamp(2.2rem,4.6vw,3.8rem)]">Where our residences are</h2>
+        <p className="mt-3 max-w-2xl text-olive">Every Johnston Lane residence in {d.name}. Choose a pin to see the home.</p>
+        <div className="mt-8"><AreaMap homes={here} /></div>
+      </section>
 
       {towns.length > 1 && (
         <section className="wrap py-24 md:py-32" aria-labelledby="towns-h">
