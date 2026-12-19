@@ -168,8 +168,9 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
       stop = () => { running = false; cancelAnimationFrame(frame); gl.getExtension("WEBGL_lose_context")?.loseContext(); live--; setAlive(false); stop = null; };
     };
 
-    const watch = new IntersectionObserver(([entry]) => {
-      wanted = Boolean(entry?.isIntersecting);
+    const watch = new IntersectionObserver((entries) => {
+      // Several changes can arrive together during a fast scroll; the last one is the current state.
+      wanted = Boolean(entries[entries.length - 1]?.isIntersecting);
       if (!wanted) { stop?.(); return; }
       if (image) { begin(); return; }
       // The picture is read once, the first time it comes near the screen.
