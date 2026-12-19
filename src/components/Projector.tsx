@@ -25,7 +25,7 @@ export function Projector() {
   const [market, setMarket] = useState(PROJECTION_MARKETS[0]!.key);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ details: Details; range: Projection | null; saved: boolean } | null>(null);
+  const [done, setDone] = useState<{ details: Details; range: Projection | null; saved: boolean; emailed: boolean } | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,11 +36,11 @@ export function Projector() {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...details, projection: range ? `${usd(range.base.rent)} (range ${usd(range.conservative.rent)} to ${usd(range.strong.rent)})` : undefined }) });
-      const body = (await res.json().catch(() => ({}))) as { saved?: boolean; error?: string };
+      const body = (await res.json().catch(() => ({}))) as { saved?: boolean; emailed?: boolean; error?: string };
       if (res.status === 400) { setError(body.error ?? "Please check the form."); return; }
-      setDone({ details, range, saved: res.ok && body.saved === true });
+      setDone({ details, range, saved: res.ok && body.saved === true, emailed: res.ok && body.emailed === true });
     } catch {
-      setDone({ details, range, saved: false });
+      setDone({ details, range, saved: false, emailed: false });
     } finally { setBusy(false); }
   }
 
@@ -48,7 +48,7 @@ export function Projector() {
   useEffect(() => { if (done) window.scrollTo({ top: 0 }); }, [done]);
 
   if (done) {
-    const { details: d, range: r, saved } = done;
+    const { details: d, range: r, saved, emailed } = done;
     const marketName = PROJECTION_MARKETS.find((m) => m.key === d.market)?.name ?? "";
     const missing = UPGRADES.filter((u) => !d.amenities.includes(u.key));
     const mail = `mailto:${OWNERS_EMAIL}?subject=${encodeURIComponent("Instant Property Rental Projection request")}&body=${encodeURIComponent(`Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nProperty: ${d.address}\nArea: ${marketName}\nBedrooms: ${d.bedrooms}\nBathrooms: ${d.bathrooms}\nAmenities: ${UPGRADES.filter((u) => d.amenities.includes(u.key)).map((u) => u.name).join(", ") || "none listed"}${r ? `\nProjection shown: ${usd(r.base.rent)} (range ${usd(r.conservative.rent)} to ${usd(r.strong.rent)})` : ""}`)}`;
@@ -60,7 +60,8 @@ export function Projector() {
             have: UPGRADES.filter((u) => d.amenities.includes(u.key)).map((u) => u.name.toLowerCase()), tips: missing.map((u) => ({ name: u.name, tip: u.tip })) }} />
         )}
         <div className="no-print mx-auto mt-8 max-w-[52rem] border-t border-brass/60 pt-6">
-          {saved ? <p>We have your details. Our Sales team will follow up with a full proposal for your address.</p>
+          {emailed ? <p>We have emailed this projection to {d.email}. Our Sales team will follow up with a full proposal for your address.</p>
+            : saved ? <p>We have your details. Our Sales team will follow up with a full proposal for your address.</p>
             : <><p>One more step: send us your details so our Sales team can follow up with a full proposal.</p><a href={mail} className="btn btn-brass mt-5">Email my details</a></>}
           <p className="mt-4 text-olive">Or call Sales at <a className="link" href={`tel:${PHONES.sales.tel}`}>{PHONES.sales.display}</a>.</p>
           <button type="button" onClick={() => setDone(null)} className="btn btn-line mt-8">Project another home</button>
