@@ -1,33 +1,31 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BASE_POSITION, OWNERS_EMAIL, PROJECTOR_MARKETS, UPGRADES } from "@/data/owner-extras";
+import { OWNERS_EMAIL, UPGRADES } from "@/data/owner-extras";
+import { PROJECTION_MARKETS } from "@/data/projection-markets";
+import { projectHome, type Projection } from "@/lib/projection";
+import { OnePager } from "./OnePager";
 import { PHONES } from "@/data/site";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round(n / 1000) * 1000);
 
 type Details = { name: string; email: string; phone: string; address: string; market: string; bedrooms: number; bathrooms: number; amenities: string[] };
-type Range = { low: number; high: number; likelyLow: number; likelyHigh: number };
+const TOTAL = UPGRADES.reduce((t, u) => t + u.weight, 0);
 
-function project(d: Details): Range | null {
-  const market = PROJECTOR_MARKETS.find((m) => m.key === d.market);
-  if (!market?.perBedroom || d.bedrooms < market.bedrooms[0] || d.bedrooms > market.bedrooms[1]) return null;
-  const low = market.perBedroom[0] * d.bedrooms, high = market.perBedroom[1] * d.bedrooms;
-  const position = Math.min(1, BASE_POSITION + UPGRADES.filter((u) => d.amenities.includes(u.key)).reduce((s, u) => s + u.weight, 0));
-  // The likely band is a slice of the full range, centred on where the home's amenities place it.
-  const centre = low + (high - low) * position, half = (high - low) * 0.12;
-  return { low, high, likelyLow: Math.max(low, centre - half), likelyHigh: Math.min(high, centre + half) };
+function project(d: Details): Projection | null {
+  const market = PROJECTION_MARKETS.find((m) => m.key === d.market);
+  if (!market) return null;
+  const score = UPGRADES.filter((u) => d.amenities.includes(u.key)).reduce((t, u) => t + u.weight, 0) / TOTAL;
+  return projectHome(market, d.bedrooms, score);
 }
 
 /** Instant Property Rental Projection: the owner's details and the home's, then a projection made for that address. */
 export function Projector() {
-  const reduce = useReducedMotion();
   const [amenities, setAmenities] = useState<string[]>([]);
-  const [market, setMarket] = useState(PROJECTOR_MARKETS[0]!.key);
+  const [market, setMarket] = useState(PROJECTION_MARKETS[0]!.key);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ details: Details; range: Range | null; saved: boolean } | null>(null);
+  const [done, setDone] = useState<{ details: Details; range: Projection | null; saved: boolean } | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,7 +35,7 @@ export function Projector() {
     const range = project(details);
     setBusy(true); setError("");
     try {
-      const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...details, projection: range ? `${usd(range.likelyLow)} to ${usd(range.likelyHigh)}` : undefined }) });
+      const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...details, projection: range ? `${usd(range.base.rent)} (range ${usd(range.conservative.rent)} to ${usd(range.strong.rent)})` : undefined }) });
       const body = (await res.json().catch(() => ({}))) as { saved?: boolean; error?: string };
       if (res.status === 400) { setError(body.error ?? "Please check the form."); return; }
       setDone({ details, range, saved: res.ok && body.saved === true });
@@ -51,50 +49,21 @@ export function Projector() {
 
   if (done) {
     const { details: d, range: r, saved } = done;
-    const marketName = PROJECTOR_MARKETS.find((m) => m.key === d.market)?.name ?? "";
+    const marketName = PROJECTION_MARKETS.find((m) => m.key === d.market)?.name ?? "";
     const missing = UPGRADES.filter((u) => !d.amenities.includes(u.key));
-    const mail = `mailto:${OWNERS_EMAIL}?subject=${encodeURIComponent("Instant Property Rental Projection request")}&body=${encodeURIComponent(`Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nProperty: ${d.address}\nArea: ${marketName}\nBedrooms: ${d.bedrooms}\nBathrooms: ${d.bathrooms}\nAmenities: ${UPGRADES.filter((u) => d.amenities.includes(u.key)).map((u) => u.name).join(", ") || "none listed"}${r ? `\nProjection shown: ${usd(r.likelyLow)} to ${usd(r.likelyHigh)}` : ""}`)}`;
+    const mail = `mailto:${OWNERS_EMAIL}?subject=${encodeURIComponent("Instant Property Rental Projection request")}&body=${encodeURIComponent(`Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nProperty: ${d.address}\nArea: ${marketName}\nBedrooms: ${d.bedrooms}\nBathrooms: ${d.bathrooms}\nAmenities: ${UPGRADES.filter((u) => d.amenities.includes(u.key)).map((u) => u.name).join(", ") || "none listed"}${r ? `\nProjection shown: ${usd(r.base.rent)} (range ${usd(r.conservative.rent)} to ${usd(r.strong.rent)})` : ""}`)}`;
+    const market = PROJECTION_MARKETS.find((m) => m.key === d.market);
     return (
-      <div aria-live="polite" className="lift mx-auto mt-10 max-w-4xl bg-ink p-8 text-ivory md:p-12">
-        <p className="text-mist">{d.name.split(" ")[0]}, here is the projection for</p>
-        <h2 className="display mt-2 text-[clamp(1.8rem,3.6vw,3rem)]">{d.address}</h2>
-        <p className="mt-2 text-mist">{d.bedrooms} bedroom, {d.bathrooms} bath, {marketName}</p>
-        {r ? (
-          <>
-            <p className="mt-10 text-mist">Projected annual gross revenue</p>
-            <p className="display mt-2 text-[clamp(2.6rem,6vw,5rem)] sheen-text">{usd(r.likelyLow)} to {usd(r.likelyHigh)}</p>
-            <div className="mt-8">
-              <div className="relative h-3 bg-ivory/15">
-                <motion.div className="sheen absolute inset-y-0" initial={reduce ? false : { left: "0%", width: "0%" }}
-                  animate={{ left: `${((r.likelyLow - r.low) / (r.high - r.low)) * 100}%`, width: `${((r.likelyHigh - r.likelyLow) / (r.high - r.low)) * 100}%` }}
-                  transition={reduce ? { duration: 0 } : { duration: 1.4, ease: [0.2, 0.7, 0.2, 1] }} />
-              </div>
-              <div className="mt-3 flex justify-between text-[0.9rem] text-mist"><span>{usd(r.low)}</span><span>{usd(r.high)}</span></div>
-              <p className="mt-1 text-[0.9rem] text-mist">The full range for a {d.bedrooms}-bedroom home in {marketName}. The gold band is where yours sits today.</p>
-            </div>
-            {missing.length > 0 ? (
-              <>
-                <h3 className="display mt-12 text-3xl">What would move you toward the top</h3>
-                <ul className="mt-5 space-y-4">
-                  {missing.slice(0, 4).map((u) => (
-                    <li key={u.key} className="flex gap-4 border-t border-ivory/15 pt-4">
-                      <span aria-hidden="true" className="display text-3xl leading-none text-brass-light">+</span>
-                      <span><span className="block">{u.name}</span><span className="text-[0.95rem] text-mist">{u.tip}</span></span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : <p className="mt-12 text-mist">Your home already has every amenity on our list. The rest comes from pricing, photography and how the stay is run.</p>}
-            <p className="mt-10 border-t border-ivory/15 pt-6 text-sm text-mist">This range comes from our published case studies in {marketName}, taken per bedroom. It is a guide, not a guarantee, and it is gross revenue before management and channel fees.</p>
-          </>
-        ) : (
-          <p className="display mt-10 text-3xl leading-snug">We have not published results for a home like this yet, so rather than guess, our team will build your projection by hand from live market data. It is free.</p>
+      <div aria-live="polite" className="mt-6 print:mt-0">
+        {r && market && (
+          <OnePager p={r} home={{ name: d.name, address: d.address, marketName: market.name, bedrooms: d.bedrooms, bathrooms: d.bathrooms, source: market.source,
+            have: UPGRADES.filter((u) => d.amenities.includes(u.key)).map((u) => u.name.toLowerCase()), tips: missing.map((u) => ({ name: u.name, tip: u.tip })) }} />
         )}
-        <div className="mt-10 border-t border-ivory/15 pt-6">
-          {saved ? <p>We have your details. Our Sales team will follow up with a full projection for your address.</p>
-            : <><p>One more step: send us your details so our Sales team can follow up with a full projection.</p><a href={mail} className="btn btn-brass mt-5">Email my details</a></>}
-          <p className="mt-4 text-mist">Or call Sales at <a className="link" href={`tel:${PHONES.sales.tel}`}>{PHONES.sales.display}</a>.</p>
-          <button type="button" onClick={() => setDone(null)} className="btn btn-glass mt-8">Project another home</button>
+        <div className="no-print mx-auto mt-8 max-w-[52rem] border-t border-brass/60 pt-6">
+          {saved ? <p>We have your details. Our Sales team will follow up with a full proposal for your address.</p>
+            : <><p>One more step: send us your details so our Sales team can follow up with a full proposal.</p><a href={mail} className="btn btn-brass mt-5">Email my details</a></>}
+          <p className="mt-4 text-olive">Or call Sales at <a className="link" href={`tel:${PHONES.sales.tel}`}>{PHONES.sales.display}</a>.</p>
+          <button type="button" onClick={() => setDone(null)} className="btn btn-line mt-8">Project another home</button>
         </div>
       </div>
     );
@@ -114,7 +83,7 @@ export function Projector() {
         <div>
           <span className="smallcaps text-olive">Area</span>
           <div className="mt-2 flex flex-wrap gap-2">
-            {PROJECTOR_MARKETS.map((m) => (
+            {PROJECTION_MARKETS.map((m) => (
               <button key={m.key} type="button" aria-pressed={market === m.key} onClick={() => setMarket(m.key)}
                 className={`min-h-11 px-4 text-[0.95rem] transition-colors duration-300 ${market === m.key ? "bg-ink text-ivory" : "ring-1 ring-ink/20 hover:ring-brass"}`}>{m.name}</button>
             ))}
