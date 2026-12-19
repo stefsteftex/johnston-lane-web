@@ -17,6 +17,18 @@ Without any keys the site runs on the residence list carried over from the Lovab
 | Destinations | `/destinations` |
 | For owners | `/owners` |
 | Southern Sands name change | `/welcome` |
+| Gulf Coast towns and amenity pages | `/destinations/gulf-coast/<town>`, `/destinations/gulf-coast/<town>/<amenity>`, `/destinations/smoky-mountains/private-pool` |
+| Owner pages | `/owners/management`, `/owners/pricing`, `/owners/<market>`, `/owners/case-studies`, `/owners/case-studies/<slug>`, `/owners/portal` (noindex) |
+| The Guide, Journal, The Lane | `/guide`, `/notes`, `/the-lane` |
+| Privacy policy, rental terms | `/privacy`, `/terms` |
+| For language models | `/llms.txt` |
+
+## SEO carried over from the Lovable site
+
+- `NEXT_PUBLIC_SITE_URL` (default `https://www.johnstonlane.com`, no trailing slash) is the one host for canonicals, the sitemap, robots, Open Graph URLs and JSON-LD. The apex redirects to it.
+- Titles, descriptions and per-home details are the Lovable copy (`src/data/meta.ts`, `src/data/places.ts`, `src/data/owners.ts`, `src/data/home-details/`). Helpers in `src/lib/seo.ts`.
+- Old addresses that are not pages here redirect permanently (`src/data/redirects.ts`): retired homes to `/stays`, `/itinerary` to `/guide`, `/editions/*` to `/destinations`, old account and booking pages to `/stays` or `/about`.
+- `tests/seo.test.ts` checks that all 185 addresses of the old sitemap resolve, and the title, description and host rules.
 
 ## Settings (Vercel > Project > Environment Variables)
 
@@ -36,10 +48,9 @@ See `.env.example`. Never commit real values.
 ## Before go-live
 
 1. In Guesty, set the Booking Engine API instance to instant booking. The Lovable site ran every home as a request.
-2. Copy brand, team and destination images into `/public` and clear `NEXT_PUBLIC_ASSET_BASE`. They load from the Lovable site for now and will break when the domain moves.
+2. Copy the team portraits into `/public/team` and list them in `TEAM_PHOTOS` in `src/data/site.ts`. Until then portraits show initials. Destination pictures use Guesty photographs of a home in each destination.
 3. Make one real booking on a test listing with a real card and refund it. GuestyPay has no test mode.
-4. Carry over the pages not rebuilt yet: owner pages (management, pricing, case studies, portal, markets), the guide and journal, itinerary, saved homes, trips, accounts, terms and privacy, and The Lane.
-5. Add redirects for any address that changes, then point johnstonlane.com at Vercel.
+4. Saved homes, trips, accounts and the AI itinerary were not rebuilt; their old addresses redirect.
 
 ## Commands
 
