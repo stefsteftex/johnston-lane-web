@@ -3,7 +3,7 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Map, { Layer, Marker, Popup, Source, type MapRef } from "react-map-gl/mapbox";
+import Map, { Layer, Marker, NavigationControl, Popup, Source, type MapRef } from "react-map-gl/mapbox";
 import type { Home } from "@/data/homes";
 import { money, specs } from "@/lib/format";
 import { Photo } from "./Photo";
@@ -25,11 +25,30 @@ export default function MapView({ homes, hovered, query, onBounds }: { homes: Ho
     features: placed.map((h) => ({ type: "Feature" as const, properties: { slug: h.slug }, geometry: { type: "Point" as const, coordinates: [h.lng!, h.lat!] } })),
   }), [placed]);
 
-  const fit = useCallback(() => {
+  // Opens on the place with the most homes instead of the whole country; "All destinations" zooms out to everything.
+  const box = (list: Home[]) => {
+    const lngs = list.map((h) => h.lng!), lats = list.map((h) => h.lat!);
+    return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]] as [[number, number], [number, number]];
+  };
+  const [wide, setWide] = useState(false);
+  const fit = useCallback((everything = false) => {
     const map = ref.current;
     if (!map || !placed.length) return;
-    const lngs = placed.map((h) => h.lng!), lats = placed.map((h) => h.lat!);
-    map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 70, maxZoom: 13, duration: 1400 });
+    let list = placed;
+    if (!everything) {
+      const mid = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)]!;
+      const lng = mid(placed.map((h) => h.lng!)), lat = mid(placed.map((h) => h.lat!));
+      const near = placed.filter((h) => Math.abs(h.lng! - lng) < 0.9 && Math.abs(h.lat! - lat) < 0.9);
+      if (near.length) list = near;
+    }
+    setWide(everything || list.length === placed.length);
+    map.fitBounds(box(list), { padding: 60, maxZoom: 13, duration: 700 });
+  }, [placed]);
+  // The map cannot be dragged away from where the homes are.
+  const limits = useMemo(() => {
+    if (!placed.length) return undefined;
+    const [[w, sth], [e, n]] = box(placed);
+    return [[w - 2.5, sth - 2], [e + 2.5, n + 2]] as [[number, number], [number, number]];
   }, [placed]);
   const key = placed.map((h) => h.slug).join("|");
   const fitted = useRef("");
@@ -54,14 +73,20 @@ export default function MapView({ homes, hovered, query, onBounds }: { homes: Ho
     <Map ref={ref} mapboxAccessToken={TOKEN} mapStyle={STYLE} initialViewState={{ longitude: -90, latitude: 32.5, zoom: 4.2 }}
       style={{ width: "100%", height: "100%" }} attributionControl={false} reuseMaps
       onLoad={() => { fitted.current = key; fit(); }}
+      // Steady handling: it stops where you let go, it does not tilt or spin, and scrolling the page does not zoom it
+      // (hold Ctrl or Command to zoom with the wheel, or use the buttons).
+      maxBounds={limits} minZoom={4} dragRotate={false} pitchWithRotate={false} touchPitch={false} cooperativeGestures
+      dragPan={{ maxSpeed: 0, deceleration: 100000 }}
       onIdle={refresh}
       onMoveEnd={(e) => { if (!e.originalEvent) return; const b = e.target.getBounds(); if (b) onBounds?.({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() }); }}
       interactiveLayerIds={["clusters"]}
       onClick={(e) => {
         const f = e.features?.[0] as unknown as { geometry?: { type: string; coordinates: [number, number] } } | undefined;
         if (!f?.geometry || f.geometry.type !== "Point") return;
-        ref.current?.easeTo({ center: f.geometry.coordinates, zoom: (ref.current.getZoom() ?? 6) + 2, duration: 900 });
+        ref.current?.easeTo({ center: f.geometry.coordinates, zoom: (ref.current.getZoom() ?? 6) + 2, duration: 500 });
       }}>
+      <NavigationControl position="bottom-right" showCompass={false} />
+      {!wide && <button type="button" onClick={() => fit(true)} className="absolute bottom-3 left-3 bg-ivory px-4 py-2 text-[0.85rem] shadow-[0_8px_18px_-8px_rgb(18_18_16/0.7)] ring-1 ring-brass/60 hover:bg-ink hover:text-ivory">All destinations</button>}
       <Source id="homes" type="geojson" data={data} cluster clusterRadius={46} clusterMaxZoom={11}>
         <Layer id="clusters" type="circle" filter={["has", "point_count"]}
           paint={{ "circle-color": "#1c1b18", "circle-radius": ["step", ["get", "point_count"], 18, 10, 23, 40, 29], "circle-stroke-width": 1.5, "circle-stroke-color": "#cdb07a" }} />
