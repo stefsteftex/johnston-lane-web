@@ -67,8 +67,8 @@ export function BookingBox({ listingId, slug, name, maxGuests, live, initial }: 
         </AnimatePresence>
       </div>
       {quote && !busy
-        ? <Link href={`/checkout?slug=${slug}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`} className="btn btn-brass sheen mt-6 w-full">Book these dates</Link>
-        : <button type="button" disabled className="btn mt-6 w-full bg-ink/10 text-ink/50">Book these dates</button>}
+        ? <Link href={`/checkout?slug=${slug}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`} className="btn btn-brass mt-6 w-full">Book these dates</Link>
+        : <button type="button" disabled className="btn mt-6 w-full">Book these dates</button>}
       <p className="mt-4 text-sm text-olive">Booking is confirmed straight away. The lead guest must be 25 or older.</p>
     </aside>
   );

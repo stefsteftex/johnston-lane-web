@@ -13,8 +13,8 @@ export default function WelcomePage() {
         <Rise as="h1" lines={["Southern Sands is now", "Johnston Lane."]} className="display mx-auto mt-12 text-[clamp(2.8rem,8vw,7rem)]" delay={0.2} />
         <p className="mx-auto mt-8 max-w-xl text-xl text-mist">Two names on the door: Jason Johnston and Mark Lane. Same people, same written standard, and a name that says who stands behind every home.</p>
         <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <Link href="/stays" className="btn btn-brass sheen">Find a stay</Link>
-          <Link href="/about" className="btn shadow-[inset_0_0_0_1px_rgb(244_239_230/0.6)] hover:bg-ivory hover:text-ink">Read our story</Link>
+          <Link href="/stays" className="btn btn-brass">Find a stay</Link>
+          <Link href="/about" className="btn btn-glass">Read our story</Link>
         </div>
       </div>
     </section>

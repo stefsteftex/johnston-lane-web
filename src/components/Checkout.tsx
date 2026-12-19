@@ -88,7 +88,7 @@ export function Checkout({ listingId, name, place, checkIn, checkOut, guests }: 
         {!cardReady && !error && <p className="mt-3 text-[0.95rem] text-olive">Loading the secure card form.</p>}
         <label className="mt-8 flex items-start gap-3 text-[0.95rem]"><input type="checkbox" required className="mt-1.5 h-4 w-4 accent-[#9c7a45]" /><span>The lead guest is 25 or older and accepts the rental terms and cancellation policy.</span></label>
         {error && <p role="alert" className="mt-6 text-[#8a2f1d]">{error} Reservations: <a className="link" href={`tel:${PHONES.reservations.tel}`}>{PHONES.reservations.display}</a>.</p>}
-        <button type="submit" disabled={!quote || !cardReady || !cardValid || busy} className="btn btn-brass sheen mt-8 disabled:opacity-40">{busy ? "Confirming" : quote ? `Pay ${fmt(quote.total, quote.currency)} and book` : "Pay and book"}</button>
+        <button type="submit" disabled={!quote || !cardReady || !cardValid || busy} className="btn btn-brass mt-8 disabled:opacity-40">{busy ? "Confirming" : quote ? `Pay ${fmt(quote.total, quote.currency)} and book` : "Pay and book"}</button>
       </form>
       <aside className="lift h-fit bg-white/70 p-7 ring-1 ring-brass/40 lg:sticky lg:top-28" aria-label="Your stay">
         <h2 className="display text-3xl">{name}</h2>

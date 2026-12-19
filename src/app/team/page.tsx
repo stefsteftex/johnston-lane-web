@@ -25,7 +25,7 @@ export default function TeamPage() {
               </li>
             ))}
           </ul>
-          <a href={ALL_ROLES_URL} target="_blank" rel="noopener noreferrer" className="btn mt-10 shadow-[inset_0_0_0_1px_#cdb07a] hover:bg-ivory hover:text-ink">All openings<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href={ALL_ROLES_URL} target="_blank" rel="noopener noreferrer" className="btn btn-glass mt-10">All openings<span className="sr-only"> (opens in a new tab)</span></a>
         </div>
       </section>
     </>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Counter, DrawRule, Rise } from "@/components/motion";
+import { Cinema } from "@/components/Moving";
 import { Photo } from "@/components/Photo";
 import { Story } from "@/components/Story";
 import { asset, PHONES, RESERVATIONS_EMAIL } from "@/data/site";
@@ -15,12 +16,10 @@ export default async function AboutPage() {
   const photos = Object.fromEntries(CHAPTERS.flatMap((c) => (c.photoSlug ? [[c.photoSlug, homes.find((h) => h.slug === c.photoSlug)?.photos[0]]] : [])));
   return (
     <>
-      <section className="bg-ink pb-24 pt-44 text-ivory">
-        <div className="wrap">
-          <Rise as="h1" lines={["Built by owners.", "For owners."]} className="display text-[clamp(3.4rem,10vw,9rem)]" />
-          <p className="mt-8 max-w-2xl text-xl text-mist">This started with one beach house and a spreadsheet. Here is how it became Johnston Lane.</p>
-        </div>
-      </section>
+      <Cinema src={homes.find((h) => h.slug === "kokomo")?.photos[0] ?? photos["breezy-days"]} alt="Kokomo, the first beach house, in Galveston" height="min-h-[100svh]">
+        <Rise as="h1" lines={["Built by owners.", "For owners."]} className="display text-[clamp(3.4rem,10vw,9rem)]" />
+        <p className="mt-8 max-w-2xl text-xl text-mist">This started with one beach house and a spreadsheet. Here is how it became Johnston Lane.</p>
+      </Cinema>
       <section className="wrap py-10" aria-labelledby="story-h">
         <h2 id="story-h" className="sr-only">How it started</h2>
         <Story chapters={CHAPTERS} photos={photos} />

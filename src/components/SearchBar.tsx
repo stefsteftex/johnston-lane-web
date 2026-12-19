@@ -47,7 +47,7 @@ export function SearchBar({ places, initial = {}, tone = "glass" }: { places: st
         <span className={label}>Guests</span>
         <input type="number" min={1} max={40} value={guests} onChange={(e) => setGuests(e.target.value)} style={scheme} className={input} />
       </label>
-      <button type="submit" className="btn btn-brass sheen min-h-[4.25rem] md:px-10">Search</button>
+      <button type="submit" className="btn btn-brass min-h-[4.25rem] md:px-10">Search</button>
     </form>
   );
 }

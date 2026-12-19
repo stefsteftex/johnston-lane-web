@@ -36,7 +36,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
             <div className="flex items-center justify-between px-6 py-4">
               <p className="text-[0.95rem] text-mist">{at + 1} of {photos.length}</p>
-              <button type="button" autoFocus onClick={() => setAt(null)} className="btn shadow-[inset_0_0_0_1px_rgb(244_239_230/0.4)]">Close</button>
+              <button type="button" autoFocus onClick={() => setAt(null)} className="btn btn-glass">Close</button>
             </div>
             <div className="relative flex-1">
               <AnimatePresence mode="wait">

@@ -29,7 +29,7 @@ export default function OwnersPage() {
           <Rise lines={["Ask what your", "home could earn."]} className="display text-[clamp(2.6rem,6vw,5rem)]" />
           <div className="self-end">
             <p className="text-xl text-olive">Call Sales and a person will walk you through an estimate for your home.</p>
-            <a href={`tel:${PHONES.sales.tel}`} className="btn btn-brass sheen mt-8">Call {PHONES.sales.display}</a>
+            <a href={`tel:${PHONES.sales.tel}`} className="btn btn-brass mt-8">Call {PHONES.sales.display}</a>
           </div>
         </div>
       </section>

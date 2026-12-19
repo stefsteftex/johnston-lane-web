@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Parallax, Rise, Unveil } from "@/components/motion";
 import { Photo } from "@/components/Photo";
-import { DESTINATIONS } from "@/data/site";
+import { ComingSoon } from "@/components/ComingSoon";
+import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
@@ -18,7 +19,7 @@ export default async function DestinationsPage() {
         return (
           <section key={d.slug} className="wrap grid items-center gap-10 py-16 md:grid-cols-2 md:gap-20 md:py-24">
             <Parallax amount={36} className={i % 2 ? "md:order-2" : ""}>
-              <Link href={`/stays?place=${encodeURIComponent(d.name)}`} className="group block">
+              <Link href={`/destinations/${d.slug}`} className="group block">
                 <Unveil className="lift aspect-[5/4]" from={i % 2 ? "left" : "bottom"}><Photo src={d.photo} alt={`${d.name}: ${d.places}`} className="h-full w-full transition-transform duration-[1800ms] group-hover:scale-105" /></Unveil>
               </Link>
             </Parallax>
@@ -27,10 +28,12 @@ export default async function DestinationsPage() {
               <p className="mt-3 text-brass-deep">{d.places}</p>
               <p className="mt-5 max-w-md text-xl text-olive">{d.line}</p>
               <Link href={`/stays?place=${encodeURIComponent(d.name)}`} className="btn btn-ink mt-9">See {count} residences</Link>
+              <Link href={`/destinations/${d.slug}`} className="link ml-6 text-[0.95rem]">About {d.name}</Link>
             </div>
           </section>
         );
       })}
+      <div className="mt-16"><ComingSoon places={COMING_SOON} /></div>
     </>
   );
 }
