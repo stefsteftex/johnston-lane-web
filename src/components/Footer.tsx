@@ -6,23 +6,27 @@ export function Footer() {
   return (
     <footer className="bg-night text-ivory">
       <div className="hairline" />
-      <div className="wrap grid gap-12 py-20 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="wrap grid gap-12 py-20 md:grid-cols-[1.2fr_1.5fr_1fr]">
         <div>
           <Logo />
           <p className="display mt-8 max-w-[18ch] text-4xl text-mist">Your portal for private residential rentals.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-col gap-3 text-[0.95rem]">
-          <Link href="/stays" className="hover:text-brass-light">Residences</Link>
-          <Link href="/destinations" className="hover:text-brass-light">Destinations</Link>
-          <Link href="/about" className="hover:text-brass-light">Our story</Link>
-          <Link href="/team" className="hover:text-brass-light">Team</Link>
-          <Link href="/owners" className="hover:text-brass-light">For owners</Link>
-          <Link href="/owners/projector" className="hover:text-brass-light">Instant Property Rental Projection</Link>
-          <Link href="/owners/portal" className="hover:text-brass-light">Owner portal</Link>
-          <Link href="/guide" className="hover:text-brass-light">Local guides</Link>
-          <Link href="/notes" className="hover:text-brass-light">Journal</Link>
-          <Link href="/terms" className="hover:text-brass-light">Guest agreement</Link>
-          <Link href="/privacy" className="hover:text-brass-light">Privacy</Link>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 text-[0.95rem]">
+          <div className="flex flex-col gap-3">
+            <Link href="/stays" className="hover:text-brass-light">Residences</Link>
+            <Link href="/destinations" className="hover:text-brass-light">Destinations</Link>
+            <Link href="/guide" className="hover:text-brass-light">Local guides</Link>
+            <Link href="/notes" className="hover:text-brass-light">Journal</Link>
+            <Link href="/about" className="hover:text-brass-light">Our story</Link>
+            <Link href="/team" className="hover:text-brass-light">Team</Link>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Link href="/owners" className="hover:text-brass-light">For owners</Link>
+            <Link href="/owners/projector" className="hover:text-brass-light">Instant Property Rental Projection</Link>
+            <Link href="/owners/portal" className="hover:text-brass-light">Owner portal</Link>
+            <Link href="/terms" className="hover:text-brass-light">Guest agreement</Link>
+            <Link href="/privacy" className="hover:text-brass-light">Privacy</Link>
+          </div>
         </nav>
         <ul className="flex flex-col gap-3 text-[0.95rem]">
           {Object.values(PHONES).map((p) => <li key={p.tel}><a href={`tel:${p.tel}`} className="hover:text-brass-light">{p.label} {p.display}</a></li>)}
