@@ -1,5 +1,6 @@
 "use client";
 
+import { HouseIcon } from "./HouseIcon";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { money, specs } from "@/lib/format";
 import { Photo } from "./Photo";
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-const STYLE = process.env.NEXT_PUBLIC_MAPBOX_STYLE || "mapbox://styles/mapbox/light-v11";
+const STYLE = process.env.NEXT_PUBLIC_MAPBOX_STYLE || "mapbox://styles/mapbox/outdoors-v12";
 export type Bounds = { west: number; south: number; east: number; north: number };
 
 /** Split-view map: numbered clusters when zoomed out, rate pins up close, in step with the list beside it. */
@@ -101,8 +102,8 @@ export default function MapView({ homes, hovered, query, onBounds, fitAll = fals
         return (
           <Marker key={slug} longitude={h.lng!} latitude={h.lat!} anchor="bottom" style={{ zIndex: on ? 5 : 1 }}>
             <button type="button" aria-label={`${h.name}, ${h.place}`} onClick={(e) => { e.stopPropagation(); setOpen(h); }}
-              className={`rounded-full px-3 py-1 text-[0.8rem] font-normal shadow-[0_8px_18px_-8px_rgb(18_18_16/0.7)] transition-all duration-300 ${on ? "scale-125 bg-brass text-ivory" : "bg-ivory text-ink ring-1 ring-brass/60 hover:bg-ink hover:text-ivory"}`}>
-              {h.from != null ? money(h.from) : `${h.bedrooms} BR`}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8rem] font-normal shadow-[0_8px_18px_-8px_rgb(18_18_16/0.7)] transition-all duration-300 ${on ? "scale-125 bg-brass text-ivory" : "bg-ink text-ivory ring-1 ring-brass-light hover:bg-brass"}`}>
+              <HouseIcon className="h-3.5 w-3.5 shrink-0" />{h.from != null ? money(h.from) : `${h.bedrooms} BR`}
             </button>
           </Marker>
         );
