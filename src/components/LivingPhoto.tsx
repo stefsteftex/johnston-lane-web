@@ -106,6 +106,8 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
   const [alive, setAlive] = useState(false);
+  // Counts restarts: a released WebGL canvas cannot be reused, so each restart gets a fresh one.
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -121,6 +123,9 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
       const img = image;
       const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
       if (!gl) return;
+      // The replacement canvas may not be mounted yet straight after a stop; try again shortly.
+      if (gl.isContextLost()) { setTimeout(begin, 150); return; }
+      canvas.dataset.live = "1";
       const shader = (type: number, code: string) => { const sh = gl.createShader(type)!; gl.shaderSource(sh, code); gl.compileShader(sh); return sh; };
       const program = gl.createProgram()!;
       gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
@@ -165,7 +170,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
       live++;
       frame = requestAnimationFrame(draw);
       setAlive(true);
-      stop = () => { running = false; cancelAnimationFrame(frame); gl.getExtension("WEBGL_lose_context")?.loseContext(); live--; setAlive(false); stop = null; };
+      stop = () => { running = false; cancelAnimationFrame(frame); gl.getExtension("WEBGL_lose_context")?.loseContext(); live--; setAlive(false); setRound((r) => r + 1); stop = null; };
     };
 
     const watch = new IntersectionObserver((entries) => {
@@ -188,8 +193,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
   return (
     <div ref={boxRef} className={`relative overflow-hidden ${className}`}>
       <Photo src={src} alt={alt} eager={eager} className="absolute inset-0 h-full w-full" />
-      {/* A fresh canvas each time it restarts, since a released WebGL canvas cannot be reused. */}
-      <canvas key={alive ? "on" : "off"} ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${alive ? "opacity-100" : "opacity-0"}`} />
+      <canvas key={round} ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${alive ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
 }
