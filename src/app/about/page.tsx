@@ -11,12 +11,16 @@ import { getCatalog } from "@/lib/guesty/listings";
 export const revalidate = 3600;
 export const metadata: Metadata = { title: "Our story", description: "How two Galveston owners built Southern Sands and became Johnston Lane: the story, the partners, and how to reach a person.", alternates: { canonical: "/about" } };
 
+// The pier, its rides and the town behind stay still in the opening picture; only the open water moves.
+// Boxes are [left, top, right, bottom] as fractions of the photograph.
+const PIER_STILL = { still: [[0, 0, 1, 0.33], [0.4, 0, 0.46, 0.62], [0.46, 0.29, 0.67, 0.66], [0.62, 0.28, 0.87, 0.49], [0.08, 0.42, 0.5, 1]] };
+
 export default async function AboutPage() {
   const { homes } = await getCatalog();
   const photos = Object.fromEntries(CHAPTERS.flatMap((c) => (c.photoSlug ? [[c.photoSlug, homes.find((h) => h.slug === c.photoSlug)?.photos[0]]] : [])));
   return (
     <>
-      <Cinema src={homes.find((h) => h.slug === "kokomo")?.photos[0] ?? photos["breezy-days"]} alt="Kokomo, the first beach house, in Galveston" height="min-h-[100svh]">
+      <Cinema src={homes.find((h) => h.slug === "kokomo")?.photos[0] ?? photos["breezy-days"]} alt="Kokomo, the first beach house, in Galveston" height="min-h-[100svh]" motion={PIER_STILL}>
         <Rise as="h1" lines={["Built by owners.", "For owners."]} className="display text-[clamp(3.4rem,10vw,9rem)]" />
         <p className="mt-8 max-w-2xl text-xl text-mist">This started with one beach house and a spreadsheet. Here is how it became Johnston Lane.</p>
       </Cinema>
