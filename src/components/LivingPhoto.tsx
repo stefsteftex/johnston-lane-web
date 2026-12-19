@@ -16,7 +16,7 @@ precision mediump float;
 varying vec2 v;
 uniform sampler2D img, mask;
 uniform vec2 size, offset;
-uniform float t;
+uniform float t, amp, surge, glide;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -32,24 +32,35 @@ void main(){
   // Sky: clouds slide and reshape, slowly.
   vec2 a = uv * 2.2 + vec2(t * 0.055, t * 0.012);
   vec2 drift = vec2(fbm(a) - 0.5, fbm(a + 11.3) - 0.5) * vec2(0.026, 0.011) * (1.0 + 1.4 * cloud);
-  // Water: a slow swell rolling in, with shorter ripples on top.
-  float swell = sin(uv.y * 24.0 - t * 0.7 + fbm(uv * 3.0) * 4.0);
-  vec2 b = vec2(uv.x * 20.0 + t * 0.5, uv.y * 64.0 - t * 0.75);
+  // Water: a slow swell with shorter ripples on top. With surge on, it comes in and draws back out like surf
+  // instead of travelling one way down the picture.
+  float tw = mix(t, sin(t * 0.38) * 5.0 + sin(t * 0.17) * 1.5, surge);
+  float swell = sin(uv.y * 24.0 - tw * 0.7 + fbm(uv * 3.0) * 4.0);
+  vec2 b = vec2(uv.x * 20.0 + t * 0.5 * (1.0 - surge), uv.y * 64.0 - tw * 0.75);
   vec2 ripple = vec2(n(b) - 0.5, n(b + 5.2) - 0.5) * vec2(0.011, 0.005);
   ripple += vec2(swell * 0.0045, swell * 0.0022);
+  // The whole sheet of water pushing toward the shore and sliding back.
+  ripple.y += surge * cos(t * 0.38) * 0.006;
   ripple += vec2(fbm(uv * 5.0 + vec2(t * 0.12, t * 0.05)) - 0.5, 0.0) * 0.008;
   ripple *= 1.0 + 1.7 * foam;
-  vec2 d = mix(ripple, drift, sky) * m * 1.5;
+  // Glide: for mountain and skyline pictures. Only the sky moves, as one broad, slow slide in a single direction;
+  // hills, haze and trees stay still, with no sparkle laid over them.
+  float top = 1.0 - smoothstep(0.30, 0.50, uv.y);
+  vec2 slide = vec2(0.5 * fbm(vec2(uv.x * 1.1 - t * 0.03, uv.y * 0.8)) + 0.5 * sin(uv.x * 2.0 - t * 0.05), 0.0) * 0.012 * (1.0 + cloud);
+  drift = mix(drift, slide, glide);
+  ripple *= 1.0 - glide;
+  m *= mix(1.0, top, glide);
+  vec2 d = mix(ripple, drift, sky) * m * 1.5 * amp;
   // Never pull a roof, railing or shoreline into the moving area: fade the movement out where it would reach something solid.
   d *= min(texture2D(mask, clamp(uv + d, 0.0, 1.0)).r, texture2D(mask, clamp(uv - d, 0.0, 1.0)).r);
   vec3 c = texture2D(img, clamp(uv + d, 0.0, 1.0)).rgb;
-  float water = m * (1.0 - sky);
+  float water = m * (1.0 - sky) * (1.0 - glide);
   // Light catching the water, and the white of a breaking wave swelling and fading.
-  float glint = pow(n(vec2(uv.x * 90.0 + t * 1.3, uv.y * 240.0 - t * 1.9)), 9.0);
+  float glint = pow(n(vec2(uv.x * 90.0 + t * 1.3, uv.y * 240.0 - tw * 1.9)), 9.0);
   c += glint * 0.32 * water;
-  c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - t * 0.55)) - 0.45) * 0.28 * foam * water;
+  c += (n(vec2(uv.x * 34.0 + t * 0.35, uv.y * 80.0 - tw * 0.55)) - 0.45) * 0.28 * foam * water;
   // Big clouds brighten and dim a little as they pass.
-  c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.13 * cloud * m * sky;
+  c += (fbm(uv * 1.8 + vec2(t * 0.05, 0.0)) - 0.5) * 0.13 * cloud * m * sky * (1.0 - 0.6 * glide);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -137,7 +148,14 @@ const MAX_LIVE = 10;
 const SPEED = 1.7;
 let live = 0;
 
-export function LivingPhoto({ src, alt, className = "", eager = false }: { src?: string | null; alt: string; className?: string; eager?: boolean }) {
+/** Per-photograph tuning: pace and reach relative to the site default, and whether it runs the other way. */
+export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean; surge?: boolean; glide?: boolean };
+
+export function LivingPhoto({ src, alt, className = "", eager = false, motion }: { src?: string | null; alt: string; className?: string; eager?: boolean; motion?: PhotoMotion }) {
+  const pace = (motion?.speed ?? 1) * (motion?.reverse ? -1 : 1);
+  const reach = motion?.strength ?? 1;
+  const surge = motion?.surge ? 1 : 0;
+  const glide = motion?.glide ? 1 : 0;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
@@ -187,7 +205,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
       } catch { return; }
       gl.uniform1i(gl.getUniformLocation(program, "img"), 0);
       gl.uniform1i(gl.getUniformLocation(program, "mask"), 1);
-      const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t");
+      const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t"), uAmp = gl.getUniformLocation(program, "amp"), uSurge = gl.getUniformLocation(program, "surge"), uGlide = gl.getUniformLocation(program, "glide");
       let frame = 0, running = true;
       const draw = (now: number) => {
         if (!running) return;
@@ -200,7 +218,10 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
         gl.uniform2f(uSize, sx, sy);
         gl.uniform2f(uOffset, (1 - sx) / 2, (1 - sy) / 2);
         // Pace of the whole effect. Raise or lower this one number to speed everything up or slow it down.
-        gl.uniform1f(uT, (now / 1000) * SPEED);
+        gl.uniform1f(uT, (now / 1000) * SPEED * pace);
+        gl.uniform1f(uAmp, reach);
+        gl.uniform1f(uSurge, surge);
+        gl.uniform1f(uGlide, glide);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         frame = requestAnimationFrame(draw);
       };
@@ -225,7 +246,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
     }, { rootMargin: "60px" });
     watch.observe(box);
     return () => { watch.disconnect(); stop?.(); };
-  }, [src, reduce]);
+  }, [src, reduce, pace, reach, surge, glide]);
 
   return (
     <div ref={boxRef} className={`relative overflow-hidden ${className}`}>

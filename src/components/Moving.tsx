@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
-import { LivingPhoto } from "./LivingPhoto";
+import { LivingPhoto, type PhotoMotion } from "./LivingPhoto";
 
 /** A full-width photograph that pushes in slowly and slides as the page moves past it. */
-export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "end" }: { src?: string | null; alt: string; children?: ReactNode; height?: string; align?: "end" | "center" }) {
+export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "end", motion: tune }: { src?: string | null; alt: string; children?: ReactNode; height?: string; align?: "end" | "center"; motion?: PhotoMotion }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -15,7 +15,7 @@ export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "
   return (
     <section ref={ref} className={`relative flex overflow-hidden bg-night text-ivory ${height} ${align === "end" ? "items-end" : "items-center"}`}>
       <motion.div aria-hidden={!alt} className="absolute inset-[-10%_0]" style={reduce ? undefined : { scale, y }}>
-        <LivingPhoto src={src} alt={alt} eager className="h-full w-full" />
+        <LivingPhoto src={src} alt={alt} eager motion={tune} className="h-full w-full" />
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.45)_0%,rgb(18_18_16/0.05)_35%,rgb(18_18_16/0.3)_60%,rgb(18_18_16/0.88)_100%)]" />
       {children && <div className="wrap relative py-16 [text-shadow:0_2px_28px_rgb(0_0_0/0.6)] md:py-24">{children}</div>}

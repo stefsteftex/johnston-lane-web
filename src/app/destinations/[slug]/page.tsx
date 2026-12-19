@@ -32,7 +32,7 @@ export default async function DestinationPage({ params }: Props) {
     const subject = encodeURIComponent(`Tell me when ${soon.name} opens`);
     return (
       <>
-        <Cinema src={soon.photo} alt={`${soon.name}, ${soon.region}`} height="min-h-[100svh]">
+        <Cinema src={soon.photo} alt={`${soon.name}, ${soon.region}`} height="min-h-[100svh]" motion={soon.motion}>
           <span className="plaque">Coming soon</span>
           <Rise as="h1" lines={[soon.name]} className="display mt-6 text-[clamp(4rem,14vw,13rem)]" />
           <p className="mt-2 text-2xl text-mist">{soon.region}</p>
@@ -66,7 +66,7 @@ export default async function DestinationPage({ params }: Props) {
   const q = `/stays?place=${encodeURIComponent(d.name)}`;
   return (
     <>
-      <Cinema src={d.photo} alt={`${d.name}: ${d.places}`} height="min-h-[100svh]">
+      <Cinema src={d.photo} alt={`${d.name}: ${d.places}`} height="min-h-[100svh]" motion={d.motion}>
         <Rise as="h1" lines={[d.name]} className="display text-[clamp(3.6rem,12vw,11rem)]" />
         <p className="mt-3 max-w-xl text-2xl text-mist">{d.line}</p>
         <Link href={q} className="btn btn-brass mt-10">See {residences(here.length)}</Link>

@@ -43,13 +43,17 @@ body {
   .btn:hover::after { transform: translateX(120%); }
   .btn:hover { transform: translateY(-2px); }
   .btn:active { transform: translateY(1px); }
-  .btn-brass, .btn-brass.sheen { color: #2a1f0c; text-shadow: 0 1px 0 rgb(255 240 205 / 0.55);
-    background: linear-gradient(180deg, #f3e2b4 0%, #d9bb7c 22%, #b08a4a 52%, #8a6a34 78%, #c6a566 100%);
-    box-shadow: inset 0 1px 0 rgb(255 250 232 / 0.9), inset 0 -1px 0 rgb(74 52 18 / 0.7), inset 0 0 0 1px rgb(122 92 46 / 0.55),
-      0 1px 1px rgb(40 28 8 / 0.35), 0 4px 6px -2px rgb(40 28 8 / 0.4), 0 14px 22px -10px rgb(40 28 8 / 0.55), 0 30px 44px -24px rgb(40 28 8 / 0.5); }
-  .btn-brass:hover { box-shadow: inset 0 1px 0 rgb(255 250 232 / 0.95), inset 0 -1px 0 rgb(74 52 18 / 0.7), inset 0 0 0 1px rgb(122 92 46 / 0.55),
-      0 2px 2px rgb(40 28 8 / 0.3), 0 8px 12px -4px rgb(40 28 8 / 0.4), 0 22px 34px -14px rgb(40 28 8 / 0.55), 0 44px 60px -30px rgb(40 28 8 / 0.5); }
-  .btn-brass:active { box-shadow: inset 0 2px 4px rgb(74 52 18 / 0.6), inset 0 0 0 1px rgb(122 92 46 / 0.6), 0 1px 1px rgb(40 28 8 / 0.4); }
+  /* Polished gold: a bright band across the top half, a crisp horizon, and a softer glow beneath, like light on a curved bar. */
+  .btn-brass, .btn-brass.sheen { color: #2b2110; text-shadow: 0 1px 0 rgb(255 248 225 / 0.7);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.75) 0%, rgb(255 255 255 / 0.18) 46%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0) 100%),
+      linear-gradient(180deg, #fbf1cf 0%, #ecd596 30%, #dcbf78 49%, #b9954f 51%, #caa962 72%, #ead7a2 100%);
+    box-shadow: inset 0 1px 0 #fffdf3, inset 0 -1px 0 rgb(110 82 30 / 0.55), inset 0 0 0 1px rgb(150 118 58 / 0.6),
+      0 1px 1px rgb(60 44 14 / 0.25), 0 6px 10px -4px rgb(60 44 14 / 0.35), 0 16px 26px -14px rgb(60 44 14 / 0.4); }
+  .btn-brass::after { background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%); }
+  .btn-brass:hover { box-shadow: inset 0 1px 0 #fffdf3, inset 0 -1px 0 rgb(110 82 30 / 0.55), inset 0 0 0 1px rgb(150 118 58 / 0.6),
+      0 2px 2px rgb(60 44 14 / 0.22), 0 10px 16px -6px rgb(60 44 14 / 0.35), 0 26px 38px -18px rgb(60 44 14 / 0.42); }
+  .btn-brass:active { box-shadow: inset 0 2px 4px rgb(110 82 30 / 0.5), inset 0 0 0 1px rgb(150 118 58 / 0.6), 0 1px 1px rgb(60 44 14 / 0.3); }
   .btn-ink { color: var(--color-ivory); text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
     background: linear-gradient(180deg, #4a4843 0%, #2b2a26 30%, #171613 62%, #0d0d0b 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(205 176 122 / 0.45),
@@ -71,8 +75,8 @@ body {
   .btn:disabled::after { display: none; }
   /* A small engraved plate, used for "Coming soon". */
   .plaque { display: inline-flex; align-items: center; padding: 0.45rem 1rem; font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500; color: #2a1f0c; border-radius: 2px; text-shadow: 0 1px 0 rgb(255 240 205 / 0.6);
-    background: linear-gradient(180deg, #f3e2b4, #c9a868 45%, #9c7a45 80%, #c6a566);
-    box-shadow: inset 0 1px 0 rgb(255 250 232 / 0.9), inset 0 -1px 0 rgb(74 52 18 / 0.6), 0 6px 12px -4px rgb(0 0 0 / 0.55), 0 16px 26px -14px rgb(0 0 0 / 0.6); }
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0.15) 46%, rgb(255 255 255 / 0) 50%), linear-gradient(180deg, #fbf1cf, #dcbf78 49%, #b9954f 51%, #ead7a2);
+    box-shadow: inset 0 1px 0 #fffdf3, inset 0 -1px 0 rgb(110 82 30 / 0.5), 0 6px 12px -4px rgb(0 0 0 / 0.5), 0 16px 26px -14px rgb(0 0 0 / 0.55); }
   .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgb(28 27 24 / 0.25); padding: 0.6rem 0; font: inherit; color: inherit; border-radius: 0; }
   .field:focus { outline: none; border-bottom-color: var(--color-brass); }
   .lift { box-shadow: 0 1px 1px rgb(18 18 16 / 0.12), 0 4px 8px -2px rgb(18 18 16 / 0.16), 0 16px 24px -10px rgb(18 18 16 / 0.28), 0 40px 60px -28px rgb(18 18 16 / 0.42), 0 70px 90px -50px rgb(18 18 16 / 0.3); }
@@ -83,6 +87,9 @@ body {
 /* Slow drift for hero photographs. */
 @keyframes drift { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.16) translate3d(-1.5%, -1.5%, 0); } }
 .drift { animation: drift 16s ease-out forwards; }
+/* The opening pictures ease toward you and back, like a tide, instead of sliding across. */
+@keyframes breathe { from { transform: scale(1.03); } to { transform: scale(1.12); } }
+.breathe { animation: breathe 7s ease-in-out infinite alternate; }
 @keyframes sheen-slide { to { background-position: -220% 0; } }
 .sheen-move { animation: sheen-slide 7s linear infinite; }
 
@@ -97,7 +104,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .drift, .sheen-move { animation: none; }
+  .drift, .breathe, .sheen-move { animation: none; }
   .flip-inner { transition: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
