@@ -1,8 +1,15 @@
 // Team, phone lines and destinations carried over from the Lovable site on Dec 19, 2026.
 // Keep the team list exactly as the owner supplied it.
-const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "https://johnstonlane.com";
-/** Brand, team and destination images still live on the old site; copy them into /public before cutover. */
-export const asset = (path: string) => (path.startsWith("http") ? path : `${ASSET_BASE}${path}`);
+/** The primary host. johnstonlane.com redirects here, so canonicals, the sitemap and structured data all use it. No trailing slash. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.johnstonlane.com").replace(/\/+$/, "");
+/** Destination pictures are the first Guesty photograph of a home in that destination (The Elissa House, Clouds and Mountains Lodge, Inspiration Point). */
+const GUESTY = "https://assets.guesty.com/image/upload/w_1800,c_limit,f_auto,q_auto/listing_images_s3/production/property-photos/37a2d9d5523e85c39b1520df59e1668567d595845193dac6";
+const PHOTO = {
+  "the-elissa-house": `${GUESTY}/6af48e4cdeeb4c00743cb970/590400c1-483a-4e-5GccS`,
+  "clouds-and-mountains-lodge": `${GUESTY}/6af48e8fdeeb4c00743cc3c2/d55d3579-d037-4b-mv5iy`,
+  "inspiration-point": `${GUESTY}/6af48ef08af32d006c483a06/29b82460-f204-4e-qwPVL`,
+};
+const leadPhoto = (slug: keyof typeof PHOTO) => PHOTO[slug];
 
 export const PHONES = {
   reservations: { label: "Reservations", display: "(409) 255-0360", tel: "+14092550360" },
@@ -10,13 +17,12 @@ export const PHONES = {
   sales: { label: "Sales", display: "(409) 255-0822", tel: "+14092550822" },
 } as const;
 export const RESERVATIONS_EMAIL = "reservations@johnstonlane.com";
-export const SITE_URL = "https://johnstonlane.com";
 
 export type DestinationInfo = { slug: string; name: "Gulf Coast" | "Smoky Mountains" | "Broken Bow"; places: string; line: string; photo: string; center: [number, number]; zoom: number };
 export const DESTINATIONS: DestinationInfo[] = [
-  { slug: "gulf-coast", name: "Gulf Coast", places: "Galveston, Crystal Beach, Jamaica Beach", line: "Beach homes in Galveston, Crystal Beach and Jamaica Beach.", photo: asset("/__l5e/assets-v1/48a378df-21ed-4b63-8c19-24924ff317b3/gulf-coast.jpg"), center: [-94.8, 29.33], zoom: 9.2 },
-  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: asset("/__l5e/assets-v1/ed8d636d-9035-47b9-a5bb-74c777126ef9/smoky-mountains.jpg"), center: [-83.55, 35.79], zoom: 9.5 },
-  { slug: "broken-bow", name: "Broken Bow", places: "Hochatown, Broken Bow Lake", line: "Cabins near Hochatown and Broken Bow Lake.", photo: asset("/__l5e/assets-v1/875cba2b-afbd-412c-ab28-8083bb6998c9/broken-bow.jpg"), center: [-94.75, 34.15], zoom: 10 },
+  { slug: "gulf-coast", name: "Gulf Coast", places: "Galveston, Crystal Beach, Jamaica Beach", line: "Beach homes in Galveston, Crystal Beach and Jamaica Beach.", photo: leadPhoto("the-elissa-house"), center: [-94.8, 29.33], zoom: 9.2 },
+  { slug: "smoky-mountains", name: "Smoky Mountains", places: "Pigeon Forge, Gatlinburg", line: "Mountain lodges around Pigeon Forge and Gatlinburg.", photo: leadPhoto("clouds-and-mountains-lodge"), center: [-83.55, 35.79], zoom: 9.5 },
+  { slug: "broken-bow", name: "Broken Bow", places: "Hochatown, Broken Bow Lake", line: "Cabins near Hochatown and Broken Bow Lake.", photo: leadPhoto("inspiration-point"), center: [-94.75, 34.15], zoom: 10 },
 ];
 
 export type Dept = { key: string; name: string; sub: string };
@@ -31,9 +37,10 @@ export const DEPTS: Dept[] = [
 ];
 
 export type Person = { name: string; title: string; dept: string; email: string; market: string; role: string; bio: string; photo?: string };
+// Portraits show initials until the owner's photographs are copied into /public/team; the old host no longer serves them.
+const TEAM_PHOTOS: Record<string, string> = {};
 const p = (name: string, title: string, dept: string, user: string, market: string, role: string, bio: string): Person =>
-  ({ name, title, dept, email: `${user}@southernsandspmg.com`, market, role, bio: bio || "Details to follow.", ...(PHOTOS[name] ? { photo: asset(PHOTOS[name] as string) } : {}) });
-const PHOTOS: Record<string, string> = { "Stefan Hollands": "/team/stef-hollands.jpg", "Mark Lane": "/team/mark-lane.png", "Jason Johnston": "/team/jason-johnston.png" };
+  ({ name, title, dept, email: `${user}@southernsandspmg.com`, market, role, bio: bio || "Details to follow.", ...(TEAM_PHOTOS[name] ? { photo: TEAM_PHOTOS[name] } : {}) });
 export const TEAM: Person[] = [
   p("Jason Johnston", "Managing Partner", "leadership", "jason", "All destinations", "Co-author", "Spent more than 20 years in oil and gas. When oil prices hit historic lows, he and his wife Danielle bought their first beach home, Kokomo, in Galveston's Terramar neighborhood, and it started everything. A licensed Realtor with an engineer's eye for numbers, he has raised his family on the Island for over a decade."),
   p("Mark Lane", "Managing Partner", "leadership", "mark", "All destinations", "Co-author", "An experienced lender who knows financing and investment inside out. He grew up in the Houston area and went to Texas A&M. His first deal with Jason was Breezy Days in Crystal Beach, which went from about $40,000 a year to more than $158,000 within a year of their upgrades."),
@@ -75,6 +82,14 @@ export const COMING_SOON: ComingSoon[] = [
   { slug: "blue-ridge", name: "Blue Ridge", region: "Georgia", photo: unsplash("photo-1646815211054-533d51d8ac27"), credit: { name: "Sean Foster", url: "https://unsplash.com/@fosterious" } },
   { slug: "nashville", name: "Nashville", region: "Tennessee", photo: unsplash("photo-1556033681-83abea291a96"), credit: { name: "Tanner Boriack", url: "https://unsplash.com/@tannerboriack" } },
 ];
+
+export const PENDING = "Details to follow.";
+export const OWNERS_EMAIL = "owners@southernsandspmg.com";
+export const GUESTS_EMAIL = "guests@southernsandspmg.com";
+
+/** New on the Lane: homes the owner marks as newly added. Owner-supplied; never guess. */
+export const NEW_HOMES: { slug: string; added: string }[] = [{ slug: "the-elissa-house", added: "2026-12-15" }];
+export const isNewHome = (slug: string) => NEW_HOMES.some((n) => n.slug === slug);
 
 /** Notes from the team, carried over word for word from the Lovable site. */
 export type Note = { place: string; text: string; label: string; to?: string };

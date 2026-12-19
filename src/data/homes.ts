@@ -1,4 +1,4 @@
-import { LISTING_IDS, PHOTO_IDS, RAW_HOMES, RETIRED } from "./inventory";
+import { LISTING_IDS, PHOTO_IDS, RAW_HOMES, RETIRED } from "./inventory.ts";
 
 export type Destination = "Gulf Coast" | "Smoky Mountains" | "Broken Bow";
 export type Home = {

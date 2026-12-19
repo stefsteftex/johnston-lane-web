@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { STATIC_META } from "@/data/meta";
 import { Counter, DrawRule, Rise } from "@/components/motion";
 import { Cinema } from "@/components/Moving";
-import { Photo } from "@/components/Photo";
 import { Story } from "@/components/Story";
-import { asset, PHONES, RESERVATIONS_EMAIL } from "@/data/site";
+import { PHONES, RESERVATIONS_EMAIL } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 import { CHAPTERS, PARTNERS, VALUES } from "@/data/story";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Our story", description: "How two Galveston owners built Southern Sands and became Johnston Lane: the story, the partners, and how to reach a person.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = pageMeta({ ...STATIC_META["/about"], path: "/about" });
 
 export default async function AboutPage() {
   const { homes } = await getCatalog();
@@ -37,7 +38,7 @@ export default async function AboutPage() {
         <div className="mt-14 grid gap-16 md:grid-cols-2">
           {PARTNERS.map((p) => (
             <article key={p.name} className="grid gap-8 sm:grid-cols-[11rem_1fr]">
-              <Photo src={asset(p.photo)} alt={`Portrait of ${p.name}`} className="lift aspect-[4/5] w-full" />
+              <div role="img" aria-label={`${p.name}, Managing Partner`} className="lift flex aspect-[4/5] w-full items-center justify-center bg-[linear-gradient(150deg,#e4dccd,#cfc3aa)]"><span aria-hidden="true" className="display text-7xl sheen-text">{p.name.split(" ").map((w) => w[0]).join("")}</span></div>
               <div>
                 <h3 className="display text-5xl">{p.name}</h3>
                 <p className="mt-2 text-[0.95rem] text-brass-deep">Managing Partner</p>

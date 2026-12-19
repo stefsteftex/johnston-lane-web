@@ -16,7 +16,8 @@ const NAV = [
 
 export function Header() {
   const path = usePathname();
-  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path.startsWith("/destinations/");
+  // Only pages that open on a full-bleed photograph; town and amenity pages under a destination open on ivory.
+  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || /^\/destinations\/[^/]+$/.test(path);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
