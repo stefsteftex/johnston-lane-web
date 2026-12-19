@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { LivingPhoto } from "./LivingPhoto";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useRef } from "react";
 import type { Chapter } from "@/data/story";
 import { Parallax, Unveil } from "./motion";
-import { Photo } from "./Photo";
 
 /** Eight chapters down a brass line that fills as the reader moves through them. */
 export function Story({ chapters, photos }: { chapters: Chapter[]; photos: Record<string, string | undefined> }) {
@@ -34,7 +34,7 @@ export function Story({ chapters, photos }: { chapters: Chapter[]; photos: Recor
               {photo && c.photoSlug && (
                 <Parallax amount={30}>
                   <Link href={`/stays/${c.photoSlug}`} className="group block">
-                    <Unveil className="lift aspect-[4/3]" from="left"><Photo src={photo} alt={c.photoAlt ?? c.title} className="h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" /></Unveil>
+                    <Unveil className="lift aspect-[4/3]" from="left"><LivingPhoto src={photo} alt={c.photoAlt ?? c.title} className="h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" /></Unveil>
                     <span className="link mt-4 inline-block text-[0.95rem]">Stay here</span>
                   </Link>
                 </Parallax>

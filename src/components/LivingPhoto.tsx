@@ -60,6 +60,29 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
     const openSky = y < n * 0.5 && lum > 105 && rough < 9;
     m[y * n + x] = blue ? 1 : openSky ? 0.85 : 0;
   }
+  // Keep only areas that behave like sky or open water: joined to the top edge, or large.
+  // A blue wall, roof or car is a small island in the picture and stays still.
+  const label = new Int32Array(n * n).fill(-1);
+  const keep: boolean[] = [];
+  for (let i = 0; i < n * n; i++) {
+    if (m[i] === 0 || label[i] !== -1) continue;
+    const id = keep.length, stack = [i];
+    let area = 0, top = false;
+    label[i] = id;
+    while (stack.length) {
+      const c = stack.pop()!, cx = c % n, cy = (c - cx) / n;
+      area++;
+      if (cy === 0) top = true;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = cx + dx, y = cy + dy;
+        if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        const j = y * n + x;
+        if (m[j] !== 0 && label[j] === -1) { label[j] = id; stack.push(j); }
+      }
+    }
+    keep.push(top ? area > n * n * 0.02 : area > n * n * 0.1);
+  }
+  for (let i = 0; i < n * n; i++) if (label[i] !== -1 && !keep[label[i]!]) m[i] = 0;
   // Soften the edges so nothing tears where water meets land.
   for (let pass = 0; pass < 3; pass++) {
     const out = new Float32Array(n * n);
@@ -74,25 +97,31 @@ function fluidMask(image: HTMLImageElement, n = 72): Uint8Array | null {
   return Uint8Array.from(m, (v) => Math.round(v * 255));
 }
 
+// Browsers allow only a limited number of WebGL pictures at once, so each one runs only while it is on screen.
+const MAX_LIVE = 10;
+let live = 0;
+
 export function LivingPhoto({ src, alt, className = "", eager = false }: { src?: string | null; alt: string; className?: string; eager?: boolean }) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
   const [alive, setAlive] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!src || reduce || !canvas) return;
-    let stopped = false, frame = 0, visible = false;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.decoding = "async";
-    let cleanup = () => {};
-    image.onload = () => {
-      if (stopped) return;
-      const mask = fluidMask(image);
+    const box = boxRef.current;
+    if (!src || reduce || !box) return;
+    let stop: (() => void) | null = null;
+    let wanted = false;
+    let image: HTMLImageElement | null = null;
+    let mask: Uint8Array | null | undefined;
+
+    const begin = () => {
+      const canvas = canvasRef.current;
+      if (!wanted || stop || !canvas || !image || !mask || live >= MAX_LIVE) return;
+      const img = image;
       const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
-      if (!mask || !gl) return;
-      const shader = (type: number, code: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, code); gl.compileShader(s); return s; };
+      if (!gl) return;
+      const shader = (type: number, code: string) => { const sh = gl.createShader(type)!; gl.shaderSource(sh, code); gl.compileShader(sh); return sh; };
       const program = gl.createProgram()!;
       gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
       gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
@@ -110,7 +139,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
         for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, k, val);
       };
       try {
-        texture(0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        texture(0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
         texture(1); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
         const side = Math.round(Math.sqrt(mask.length));
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, side, side, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, mask);
@@ -118,42 +147,48 @@ export function LivingPhoto({ src, alt, className = "", eager = false }: { src?:
       gl.uniform1i(gl.getUniformLocation(program, "img"), 0);
       gl.uniform1i(gl.getUniformLocation(program, "mask"), 1);
       const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t");
-
-      const fit = () => {
+      let frame = 0, running = true;
+      const draw = (now: number) => {
+        if (!running) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), hgt = Math.max(1, Math.round(canvas.clientHeight * dpr));
         if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; gl.viewport(0, 0, w, hgt); }
         // Same framing as object-fit: cover.
-        const scale = Math.max(w / image.naturalWidth, hgt / image.naturalHeight);
-        const sx = w / (image.naturalWidth * scale), sy = hgt / (image.naturalHeight * scale);
+        const scale = Math.max(w / img.naturalWidth, hgt / img.naturalHeight);
+        const sx = w / (img.naturalWidth * scale), sy = hgt / (img.naturalHeight * scale);
         gl.uniform2f(uSize, sx, sy);
         gl.uniform2f(uOffset, (1 - sx) / 2, (1 - sy) / 2);
-      };
-      const start = performance.now();
-      const draw = (now: number) => {
-        if (stopped || !visible) { frame = 0; return; }
-        fit();
-        gl.uniform1f(uT, (now - start) / 1000);
+        gl.uniform1f(uT, now / 1000);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         frame = requestAnimationFrame(draw);
       };
-      // Only animate while the picture is on screen.
-      const watch = new IntersectionObserver(([entry]) => {
-        visible = Boolean(entry?.isIntersecting);
-        if (visible && !frame) frame = requestAnimationFrame(draw);
-      }, { rootMargin: "100px" });
-      watch.observe(canvas);
+      live++;
+      frame = requestAnimationFrame(draw);
       setAlive(true);
-      cleanup = () => { watch.disconnect(); cancelAnimationFrame(frame); gl.getExtension("WEBGL_lose_context")?.loseContext(); };
+      stop = () => { running = false; cancelAnimationFrame(frame); gl.getExtension("WEBGL_lose_context")?.loseContext(); live--; setAlive(false); stop = null; };
     };
-    image.src = src;
-    return () => { stopped = true; cleanup(); setAlive(false); };
+
+    const watch = new IntersectionObserver(([entry]) => {
+      wanted = Boolean(entry?.isIntersecting);
+      if (!wanted) { stop?.(); return; }
+      if (image) { begin(); return; }
+      // The picture is read once, the first time it comes near the screen.
+      const loading = new Image();
+      loading.crossOrigin = "anonymous";
+      loading.decoding = "async";
+      loading.onload = () => { image = loading; mask = fluidMask(loading); begin(); };
+      loading.src = src;
+      image = null;
+    }, { rootMargin: "60px" });
+    watch.observe(box);
+    return () => { watch.disconnect(); stop?.(); };
   }, [src, reduce]);
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div ref={boxRef} className={`relative overflow-hidden ${className}`}>
       <Photo src={src} alt={alt} eager={eager} className="absolute inset-0 h-full w-full" />
-      <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${alive ? "opacity-100" : "opacity-0"}`} />
+      {/* A fresh canvas each time it restarts, since a released WebGL canvas cannot be reused. */}
+      <canvas key={alive ? "on" : "off"} ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${alive ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
 }

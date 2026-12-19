@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { LivingPhoto } from "./LivingPhoto";
 import type { ComingSoon as Place } from "@/data/site";
 import { Rise, Unveil } from "./motion";
-import { Photo } from "./Photo";
 
 /** Places opening next: three tall photographs, each with an engraved "Coming soon" plate. */
 export function ComingSoon({ places }: { places: Place[] }) {
@@ -17,7 +17,7 @@ export function ComingSoon({ places }: { places: Place[] }) {
             <li key={p.slug} className={i === 1 ? "md:mt-16" : ""}>
               <Link href={`/destinations/${p.slug}`} className="group block">
                 <Unveil className="lift relative aspect-[3/4]">
-                  <Photo src={p.photo} alt={`${p.name}, ${p.region}`} className="h-full w-full scale-105 transition-transform duration-[2600ms] ease-out group-hover:scale-[1.18]" />
+                  <LivingPhoto src={p.photo} alt={`${p.name}, ${p.region}`} className="h-full w-full scale-105 transition-transform duration-[2600ms] ease-out group-hover:scale-[1.18]" />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.15),rgb(18_18_16/0.05)_45%,rgb(18_18_16/0.85))]" />
                   <span className="plaque absolute left-5 top-5">Coming soon</span>
                   <span className="absolute inset-x-0 bottom-0 p-6">

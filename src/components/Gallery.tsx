@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { LivingPhoto } from "./LivingPhoto";
 import { useCallback, useEffect, useState } from "react";
-import { Photo } from "./Photo";
 
 /** A lead photograph with four beside it; any of them opens the full-screen viewer. */
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
@@ -20,11 +20,11 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
     <>
       <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2">
         <button type="button" onClick={() => setAt(0)} className="group overflow-hidden md:row-span-2" aria-label={`Open photographs of ${name}`}>
-          <Photo src={photos[0]} alt={`${name}, main photograph`} eager className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
+          <LivingPhoto src={photos[0]} alt={`${name}, main photograph`} eager className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
         </button>
         {photos.slice(1, 5).map((p, i) => (
           <button key={p} type="button" onClick={() => setAt(i + 1)} className="group relative hidden overflow-hidden md:block" aria-label={`Open photograph ${i + 2} of ${name}`}>
-            <Photo src={small(p)} alt="" className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
+            <LivingPhoto src={small(p)} alt="" className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
             {i === 3 && photos.length > 5 && <span className="absolute inset-0 flex items-center justify-center bg-night/55 text-ivory">All {photos.length} photographs</span>}
           </button>
         ))}

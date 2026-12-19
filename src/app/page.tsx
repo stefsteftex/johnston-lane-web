@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LivingPhoto } from "@/components/LivingPhoto";
 import { residences } from "@/lib/format";
 import { DestinationsReel } from "@/components/DestinationsReel";
 import { ComingSoon } from "@/components/ComingSoon";
@@ -6,7 +7,6 @@ import { Hero } from "@/components/Hero";
 import { HomeCard } from "@/components/HomeCard";
 import { Counter, DrawRule, Parallax, Rise, Unveil } from "@/components/motion";
 import { Cinema, Filmstrip } from "@/components/Moving";
-import { Photo } from "@/components/Photo";
 import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog, getFeatured } from "@/lib/guesty/listings";
 
@@ -68,7 +68,7 @@ export default async function HomePage() {
             <Link href="/owners" className="btn btn-brass mt-12">Own a home? Talk to us</Link>
           </div>
           <Parallax amount={40}>
-            <Unveil className="lift aspect-[4/5]"><Photo src={breezy?.photos[0]} alt="Breezy Days, a beachfront home in Crystal Beach" className="h-full w-full" /></Unveil>
+            <Unveil className="lift aspect-[4/5]"><LivingPhoto src={breezy?.photos[0]} alt="Breezy Days, a beachfront home in Crystal Beach" className="h-full w-full" /></Unveil>
           </Parallax>
         </div>
       </section>

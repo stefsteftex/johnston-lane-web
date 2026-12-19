@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { LivingPhoto } from "./LivingPhoto";
-import { Photo } from "./Photo";
 
 /** A full-width photograph that pushes in slowly and slides as the page moves past it. */
 export function Cinema({ src, alt, children, height = "min-h-[92svh]", align = "end" }: { src?: string | null; alt: string; children?: ReactNode; height?: string; align?: "end" | "center" }) {
@@ -42,7 +41,7 @@ export function Filmstrip({ frames }: { frames: Frame[] }) {
           {row.map((f) => (
             <li key={f.href} className="w-[78vw] shrink-0 sm:w-[46vw] lg:w-[34vw]">
               <Link href={f.href} className="group lift relative block aspect-[3/2] overflow-hidden bg-stone">
-                <Photo src={f.src} alt={f.label} className="h-full w-full transition-transform duration-[2200ms] ease-out group-hover:scale-110" />
+                <LivingPhoto src={f.src} alt={f.label} className="h-full w-full transition-transform duration-[2200ms] ease-out group-hover:scale-110" />
                 <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgb(18_18_16/0.8))] p-5 pt-14 text-ivory">
                   <span className="display text-2xl">{f.label}</span>
                 </span>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { LivingPhoto } from "@/components/LivingPhoto";
 import Link from "next/link";
 import { residences } from "@/lib/format";
 import { Parallax, Rise, Unveil } from "@/components/motion";
-import { Photo } from "@/components/Photo";
 import { ComingSoon } from "@/components/ComingSoon";
 import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog } from "@/lib/guesty/listings";
@@ -21,7 +21,7 @@ export default async function DestinationsPage() {
           <section key={d.slug} className="wrap grid items-center gap-10 py-16 md:grid-cols-2 md:gap-20 md:py-24">
             <Parallax amount={36} className={i % 2 ? "md:order-2" : ""}>
               <Link href={`/destinations/${d.slug}`} className="group block">
-                <Unveil className="lift aspect-[5/4]" from={i % 2 ? "left" : "bottom"}><Photo src={d.photo} alt={`${d.name}: ${d.places}`} className="h-full w-full transition-transform duration-[1800ms] group-hover:scale-105" /></Unveil>
+                <Unveil className="lift aspect-[5/4]" from={i % 2 ? "left" : "bottom"}><LivingPhoto src={d.photo} alt={`${d.name}: ${d.places}`} className="h-full w-full transition-transform duration-[1800ms] group-hover:scale-105" /></Unveil>
               </Link>
             </Parallax>
             <div>
