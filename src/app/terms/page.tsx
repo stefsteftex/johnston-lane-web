@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalBlock } from "@/components/LegalBlocks";
+import { LegalBlock, Rich } from "@/components/LegalBlocks";
 import { ACKNOWLEDGMENT, AGREEMENT_TITLE, SHORT_VERSION, parseAgreement } from "@/data/terms";
 
 export const metadata: Metadata = { title: "Guest rental agreement", description: "The Johnston Lane guest rental agreement and guest terms.", alternates: { canonical: "/terms" } };
@@ -25,8 +25,8 @@ export default function TermsPage() {
       {(welcome.lines.length > 0 || welcome.items.length > 0) && (
         <section className="bg-olive py-14 text-ivory">
           <div className="wrap max-w-[80ch]">
-            {welcome.lines.map((l) => <p key={l} className="my-2 text-lg">{l}</p>)}
-            {welcome.items.length > 0 && <ul className="mt-4 space-y-2">{welcome.items.map((i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-3 h-px w-4 shrink-0 bg-brass-light" /><span>{i}</span></li>)}</ul>}
+            {welcome.lines.map((l) => <p key={l} className="my-2 text-lg"><Rich text={l} /></p>)}
+            {welcome.items.length > 0 && <ul className="mt-4 space-y-2">{welcome.items.map((i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-3 h-px w-4 shrink-0 bg-brass-light" /><span><Rich text={i} /></span></li>)}</ul>}
           </div>
         </section>
       )}
