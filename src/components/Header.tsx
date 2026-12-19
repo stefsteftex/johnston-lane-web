@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { PHONES } from "@/data/site";
+import { Logo } from "./Logo";
+
+const NAV = [
+  { href: "/stays", label: "Residences" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/about", label: "Our story" },
+  { href: "/team", label: "Team" },
+  { href: "/owners", label: "For owners" },
+];
+
+export function Header() {
+  const path = usePathname();
+  const overPhoto = path === "/" || path === "/welcome";
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    const first = requestAnimationFrame(on);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { cancelAnimationFrame(first); window.removeEventListener("scroll", on); };
+  }, []);
+  const clear = overPhoto && !scrolled && !open;
+  return (
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${clear ? "text-ivory" : "bg-ivory/85 text-ink shadow-[0_1px_0_rgb(156_122_69/0.35)] backdrop-blur-md"}`}>
+      <div className="wrap flex h-20 items-center justify-between gap-6">
+        <Link href="/" className="shrink-0"><Logo /></Link>
+        <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}
+              className="group relative py-2 text-[0.8rem] tracking-[0.16em] uppercase">
+              {n.label}
+              <span aria-hidden="true" className={`sheen absolute inset-x-0 -bottom-0.5 h-px origin-left transition-transform duration-500 ${path.startsWith(n.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-5">
+          <a href={`tel:${PHONES.reservations.tel}`} className="hidden text-[0.95rem] xl:inline">{PHONES.reservations.display}</a>
+          <Link href="/stays" className={`btn hidden sm:inline-flex ${clear ? "shadow-[inset_0_0_0_1px_rgb(244_239_230/0.7)] hover:bg-ivory hover:text-ink" : "btn-ink"}`}>Find a stay</Link>
+          <button type="button" className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
+            <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "translate-y-[4px] rotate-45" : ""}`} />
+            <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />
+          </button>
+        </div>
+      </div>
+      <div id="mobile-nav" hidden={!open} className="border-t border-brass/30 bg-ivory lg:hidden">
+        <nav aria-label="Mobile" className="wrap flex flex-col py-4">
+          {NAV.map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="display border-b border-ink/10 py-4 text-3xl">{n.label}</Link>)}
+          <a href={`tel:${PHONES.reservations.tel}`} className="py-5">Reservations {PHONES.reservations.display}</a>
+        </nav>
+      </div>
+    </header>
+  );
+}
