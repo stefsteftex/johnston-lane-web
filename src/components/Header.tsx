@@ -28,10 +28,12 @@ export function Header() {
     return () => { cancelAnimationFrame(first); window.removeEventListener("scroll", on); };
   }, []);
   const clear = overPhoto && !scrolled && !open;
+  // The home page keeps a solid black bar, so the logo and menu always read clearly over the photographs.
+  const black = path === "/" && !open;
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${clear ? "text-ivory" : "bg-ivory/85 text-ink shadow-[0_1px_0_rgb(156_122_69/0.35)] backdrop-blur-md"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${black ? "bg-night text-ivory shadow-[0_1px_0_rgb(156_122_69/0.45)]" : clear ? "text-ivory" : "bg-ivory/85 text-ink shadow-[0_1px_0_rgb(156_122_69/0.35)] backdrop-blur-md"}`}>
       <div className="wrap flex h-24 items-center justify-between gap-6">
-        <Link href="/" className="shrink-0"><Logo onPhoto={clear} /></Link>
+        <Link href="/" className="shrink-0"><Logo onPhoto={clear || black} /></Link>
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex xl:gap-9">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}
@@ -44,7 +46,7 @@ export function Header() {
         <div className="flex items-center gap-5">
           <a href={OWNER_PORTAL_URL} className="hidden text-[0.95rem] hover:text-brass-light 2xl:inline">Owner sign in</a>
           <a href={`tel:${PHONES.reservations.tel}`} className="hidden text-[0.95rem] xl:inline">{PHONES.reservations.display}</a>
-          <Link href="/stays" className={`btn hidden sm:inline-flex ${clear ? "btn-glass" : "btn-ink"}`}>Find a stay</Link>
+          <Link href="/stays" className={`btn hidden sm:inline-flex ${black ? "btn-brass" : clear ? "btn-glass" : "btn-ink"}`}>Find a stay</Link>
           <button type="button" className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
             <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "translate-y-[4px] rotate-45" : ""}`} />
             <span className={`h-px w-6 bg-current transition-transform duration-300 ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />
