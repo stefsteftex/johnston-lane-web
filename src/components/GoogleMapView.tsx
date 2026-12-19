@@ -26,7 +26,7 @@ function Pins({ homes, hovered, query, onBounds, fitAll = false }: Props) {
   const placed = useMemo(() => homes.filter((h) => Number.isFinite(h.lat) && Number.isFinite(h.lng)), [homes]);
   const bySlug = useMemo(() => Object.fromEntries(placed.map((h) => [h.slug, h])), [placed]);
   const index = useMemo(() => {
-    const sc = new Supercluster<{ slug: string }>({ radius: 60, maxZoom: 11 });
+    const sc = new Supercluster<{ slug: string }>({ radius: 90, maxZoom: 11 });
     sc.load(placed.map((h) => ({ type: "Feature" as const, properties: { slug: h.slug }, geometry: { type: "Point" as const, coordinates: [h.lng!, h.lat!] } })));
     return sc;
   }, [placed]);
@@ -82,7 +82,7 @@ function Pins({ homes, hovered, query, onBounds, fitAll = false }: Props) {
         if (props.cluster) {
           return (
             <AdvancedMarker key={`c${props.cluster_id}`} position={{ lat, lng }} onClick={() => { map?.panTo({ lat, lng }); map?.setZoom(Math.min(14, index.getClusterExpansionZoom(props.cluster_id!))); }}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-[0.85rem] text-ivory ring-2 ring-brass-light" style={{ transform: `scale(${1 + Math.min(0.5, (props.point_count ?? 0) / 80)})` }}>{props.point_count}</span>
+              <span className={`flex items-center justify-center rounded-full bg-ink text-[0.85rem] text-ivory ring-2 ring-brass-light shadow-[0_8px_18px_-8px_rgb(18_18_16/0.7)] ${(props.point_count ?? 0) >= 20 ? "h-12 w-12" : "h-10 w-10"}`}>{props.point_count}</span>
             </AdvancedMarker>
           );
         }
