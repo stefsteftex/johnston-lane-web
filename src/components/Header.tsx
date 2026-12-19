@@ -28,9 +28,9 @@ export function Header() {
   const clear = overPhoto && !scrolled && !open;
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${clear ? "text-ivory" : "bg-ivory/85 text-ink shadow-[0_1px_0_rgb(156_122_69/0.35)] backdrop-blur-md"}`}>
-      <div className="wrap flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="shrink-0"><Logo /></Link>
-        <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+      <div className="wrap flex h-24 items-center justify-between gap-6">
+        <Link href="/" className="shrink-0"><Logo onPhoto={clear} /></Link>
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex xl:gap-9">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}
               className="group relative py-2 text-[0.8rem] tracking-[0.16em] uppercase">

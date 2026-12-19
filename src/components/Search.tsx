@@ -28,7 +28,7 @@ export function Search({ homes, places, initial, live, datesApplied }: Props) {
   const chip = (on: boolean) => `min-h-11 px-4 text-[0.85rem] transition-colors duration-300 ${on ? "bg-ink text-ivory" : "ring-1 ring-ink/20 hover:ring-brass"}`;
 
   return (
-    <div className="pt-20">
+    <div className="pt-24">
       <div className="wrap py-8">
         <SearchBar places={places} initial={initial} tone="plain" />
         <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
@@ -66,7 +66,7 @@ export function Search({ homes, places, initial, live, datesApplied }: Props) {
           )}
           {shown < list.length && <button type="button" className="btn btn-line mt-16" onClick={() => setShown((n) => n + 24)}>Show more residences</button>}
         </div>
-        <div className={`${showMap ? "block" : "hidden"} h-[calc(100svh-5rem)] lg:sticky lg:top-20 lg:block`}>
+        <div className={`${showMap ? "block" : "hidden"} h-[calc(100svh-6rem)] lg:sticky lg:top-24 lg:block`}>
           <div className="relative h-full">
             {/* On phones the map loads only after the guest asks for it. */}
             <div className="hidden h-full lg:block"><MapView homes={filtered} hovered={hovered} query={query} onBounds={setBounds} /></div>
