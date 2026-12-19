@@ -1,15 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { TAG_LIST, type Home } from "@/data/homes";
 import { HomeCard } from "./HomeCard";
+import { ResidencesMap } from "./Maps";
 import type { Bounds } from "./MapView";
 import { SearchBar } from "./SearchBar";
 
 // The map library loads only when the map is actually shown.
-const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-stone" /> });
 
 type Props = { homes: Home[]; places: string[]; initial: { place?: string; checkIn?: string; checkOut?: string; guests?: string }; live: boolean; datesApplied: boolean };
 
@@ -69,8 +68,8 @@ export function Search({ homes, places, initial, live, datesApplied }: Props) {
         <div className={`${showMap ? "block" : "hidden"} h-[calc(100svh-6rem)] lg:sticky lg:top-24 lg:block`}>
           <div className="relative h-full">
             {/* On phones the map loads only after the guest asks for it. */}
-            <div className="hidden h-full lg:block"><MapView homes={filtered} hovered={hovered} query={query} onBounds={setBounds} /></div>
-            {showMap && <div className="h-full lg:hidden"><MapView homes={filtered} hovered={hovered} query={query} onBounds={setBounds} /></div>}
+            <div className="hidden h-full lg:block"><ResidencesMap homes={filtered} hovered={hovered} query={query} onBounds={setBounds} /></div>
+            {showMap && <div className="h-full lg:hidden"><ResidencesMap homes={filtered} hovered={hovered} query={query} onBounds={setBounds} /></div>}
             <label className="absolute left-4 top-4 flex min-h-11 cursor-pointer items-center gap-3 bg-ivory/95 px-4 text-[0.85rem] shadow-lg">
               <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} className="h-4 w-4 accent-[#9c7a45]" />Search as I move the map
             </label>
