@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { OWNERS_EMAIL, OWNER_PORTAL_URL } from "@/data/owner-extras";
+import { OWNERS_EMAIL } from "@/data/owner-extras";
 import { PHONES } from "@/data/site";
 
 const LINKS = [
@@ -24,7 +24,7 @@ export function OwnerNav() {
           const on = l.href === "/owners" ? path === "/owners" : path.startsWith(l.href);
           return <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined} className={`shrink-0 px-4 py-2 text-[0.9rem] transition-colors ${on ? "bg-ink text-ivory" : "hover:text-brass-deep"}`}>{l.label}</Link>;
         })}
-        <a href={OWNER_PORTAL_URL} className="btn btn-line ml-auto min-h-10 shrink-0 px-5">Owner portal sign in</a>
+        <Link href="/owners/portal" className="btn btn-line ml-auto min-h-10 shrink-0 px-5">Owner portal</Link>
       </div>
     </nav>
   );

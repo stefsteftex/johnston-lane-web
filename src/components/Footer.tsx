@@ -1,4 +1,3 @@
-import { OWNER_PORTAL_URL } from "@/data/owner-extras";
 import Link from "next/link";
 import { PHONES, RESERVATIONS_EMAIL } from "@/data/site";
 import { Logo } from "./Logo";
@@ -19,7 +18,7 @@ export function Footer() {
           <Link href="/team" className="hover:text-brass-light">Team</Link>
           <Link href="/owners" className="hover:text-brass-light">For owners</Link>
           <Link href="/owners/projector" className="hover:text-brass-light">Instant Property Rental Projection</Link>
-          <a href={OWNER_PORTAL_URL} className="hover:text-brass-light">Owner portal sign in</a>
+          <Link href="/owners/portal" className="hover:text-brass-light">Owner portal</Link>
           <Link href="/guide" className="hover:text-brass-light">Local guides</Link>
           <Link href="/notes" className="hover:text-brass-light">Journal</Link>
           <Link href="/terms" className="hover:text-brass-light">Guest agreement</Link>

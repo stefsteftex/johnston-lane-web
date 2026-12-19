@@ -1,6 +1,5 @@
 "use client";
 
-import { OWNER_PORTAL_URL } from "@/data/owner-extras";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,7 +43,7 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-5">
-          <a href={OWNER_PORTAL_URL} className="hidden text-[0.95rem] hover:text-brass-light 2xl:inline">Owner sign in</a>
+          <Link href="/owners/portal" className="hidden text-[0.95rem] hover:text-brass-light 2xl:inline">Owner portal</Link>
           <a href={`tel:${PHONES.reservations.tel}`} className="hidden text-[0.95rem] xl:inline">{PHONES.reservations.display}</a>
           <Link href="/stays" className={`btn hidden sm:inline-flex ${black ? "btn-brass" : clear ? "btn-glass" : "btn-ink"}`}>Find a stay</Link>
           <button type="button" className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
@@ -56,7 +55,7 @@ export function Header() {
       <div id="mobile-nav" hidden={!open} className="border-t border-brass/30 bg-ivory lg:hidden">
         <nav aria-label="Mobile" className="wrap flex flex-col py-4">
           {NAV.map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="display border-b border-ink/10 py-4 text-3xl">{n.label}</Link>)}
-          <a href={OWNER_PORTAL_URL} onClick={() => setOpen(false)} className="display border-b border-ink/10 py-4 text-3xl">Owner portal sign in</a>
+          <Link href="/owners/portal" onClick={() => setOpen(false)} className="display border-b border-ink/10 py-4 text-3xl">Owner portal</Link>
           <a href={`tel:${PHONES.reservations.tel}`} className="py-5">Reservations {PHONES.reservations.display}</a>
         </nav>
       </div>
