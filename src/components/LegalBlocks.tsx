@@ -16,8 +16,8 @@ export function LegalBlock({ b }: { b: Block | PBlock }) {
   switch (b.k) {
     case "p": return <p className="my-4">{b.text}</p>;
     case "h3": return <h3 className="display mt-8 text-2xl">{b.text}</h3>;
-    case "callout": return <p className="my-5 border-l-2 border-brass bg-stone/60 p-5">{b.text}</p>;
-    case "warn": return <p className="my-5 border-l-2 border-ink bg-stone p-5 font-medium">{b.text}</p>;
+    case "callout": return <p className="my-5 border-l-2 border-olive bg-olive/10 p-5">{b.text}</p>;
+    case "warn": return <p className="my-5 bg-ink p-5 font-medium text-ivory">{b.text}</p>;
     case "ul": return <ul className="my-4 space-y-2">{b.items.map((i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-3 h-px w-4 shrink-0 bg-brass" /><span>{i}</span></li>)}</ul>;
     case "table": return <Table head={b.head} rows={b.rows} />;
     default: return null;
