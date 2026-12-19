@@ -35,9 +35,9 @@ export function Hero({ slides, places }: { slides: Slide[]; places: string[] }) 
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.55)_0%,rgb(18_18_16/0.1)_32%,rgb(18_18_16/0.35)_62%,rgb(18_18_16/0.92)_100%)]" />
       </motion.div>
       <motion.div className="wrap relative pb-10 pt-32 md:pb-14" style={reduce ? undefined : { opacity: fade }}>
-        <Rise as="h1" lines={["Private residences,", "kept to one standard."]} className="display text-[clamp(3rem,7.4vw,7.25rem)]" delay={0.2} />
+        <Rise as="h1" lines={["Life slows down", "on Johnston Lane."]} className="display text-[clamp(3rem,7.4vw,7.25rem)]" delay={0.2} />
         <motion.p className="mt-7 max-w-xl text-xl text-mist" initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }}>
-          Homes on the Texas Gulf Coast, in the Smoky Mountains and at Broken Bow, each looked after by the people whose names are on the door.
+          Your portal for Private Residential Rentals on the Gulf Coast, in the Smoky Mountains and Broken Bow.
         </motion.p>
         <motion.div className="mt-10" initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.9 }}>
           <SearchBar places={places} />
