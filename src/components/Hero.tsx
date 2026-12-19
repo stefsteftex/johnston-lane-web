@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { LivingPhoto } from "./LivingPhoto";
 import { Rise } from "./motion";
 import { SearchBar } from "./SearchBar";
 
@@ -27,8 +28,7 @@ export function Hero({ slides, places }: { slides: Slide[]; places: string[] }) 
         <AnimatePresence>
           {slide && (
             <motion.div key={slide.src} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 2.2, ease: "easeInOut" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={slide.src} alt="" className="drift h-full w-full object-cover" fetchPriority="high" />
+              <div className="drift h-full w-full"><LivingPhoto src={slide.src} alt="" eager className="h-full w-full" /></div>
             </motion.div>
           )}
         </AnimatePresence>

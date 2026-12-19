@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import type { DestinationInfo } from "@/data/site";
-import { Photo } from "./Photo";
+import { LivingPhoto } from "./LivingPhoto";
 
 type Item = DestinationInfo & { count: number };
 
@@ -41,7 +41,7 @@ export function DestinationsReel({ items }: { items: Item[] }) {
 function Panel({ d, stacked = false }: { d: Item; stacked?: boolean }) {
   return (
     <Link href={`/destinations/${d.slug}`} className={`group relative block overflow-hidden ${stacked ? "aspect-[3/4]" : "mx-auto h-full w-[min(100%,84rem)]"}`}>
-      <Photo src={d.photo} alt={`${d.name}: ${d.places}`} className="absolute inset-0 h-full w-full transition-transform duration-[2000ms] ease-out group-hover:scale-105" />
+      <div className="absolute inset-0 transition-transform duration-[2000ms] ease-out group-hover:scale-105"><LivingPhoto src={d.photo} alt={`${d.name}: ${d.places}`} className="h-full w-full" /></div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(18_18_16/0.85))]" />
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-6 p-7 md:p-12">
         <div>
