@@ -30,7 +30,7 @@ export function GuideTabs({ photos }: { photos: Record<string, string | undefine
 
       <div role="tabpanel" id={`panel-${g.key}`} aria-labelledby={`tab-${g.key}`} key={g.key}>
         <div className="relative flex min-h-[46svh] items-end overflow-hidden bg-night text-ivory">
-          {photos[g.key] && <LivingPhoto src={photos[g.key]} alt="" className="absolute inset-0 h-full w-full" />}
+          {photos[g.key] && <div className="absolute inset-0"><LivingPhoto src={photos[g.key]} alt="" className="h-full w-full" /></div>}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.1),rgb(18_18_16/0.78))]" />
           <div className="wrap relative py-12">
             <h2 className="display text-[clamp(2.8rem,6vw,5.2rem)] leading-none">{g.name}</h2>
