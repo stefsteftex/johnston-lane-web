@@ -10,8 +10,9 @@ export const CHAPTERS: Chapter[] = [
   { title: "The next phase", text: ["With more than 150 homes and new destinations opening, the company needed more than hard work. Jason and Mark brought in Stef Hollands and Melisa Martin to guide it into its next phase of growth.", "They built a fully professional company with defined departments, written standards for each one, and a brand strategy that carries across all of them. That work drove the rebrand and the changes you see across Johnston Lane today."] },
   { title: "The birth of Johnston Lane", text: ["Two names on the door: Jason Johnston and Mark Lane. Same people, same written standard, and a name that says who stands behind every home."] },
 ];
-export const PARTNERS = [
-  { name: "Jason Johnston", photo: "/team/jason-johnston.png", quote: "We love living in Galveston and raising our family here on the Island. We've been fortunate to be part of the community for over a decade, and love to give our guests memorable and lifetime experiences! Our best times spent with family are at The BEACH." },
-  { name: "Mark Lane", photo: "/team/mark-lane.png", quote: "I enjoy living life to the fullest and love providing that same experience for our guests. I went to Texas A&M and grew up in the Houston area. Crystal Beach/Galveston has always been a popular destination for my family and I love that we now get to spend more time in one of the most relaxing places you can; THE BEACH!" },
+// Add photo: "/team/<file>" to a partner once the portrait is in public/team.
+export const PARTNERS: { name: string; quote: string; photo?: string }[] = [
+  { name: "Jason Johnston", quote: "We love living in Galveston and raising our family here on the Island. We've been fortunate to be part of the community for over a decade, and love to give our guests memorable and lifetime experiences! Our best times spent with family are at The BEACH." },
+  { name: "Mark Lane", quote: "I enjoy living life to the fullest and love providing that same experience for our guests. I went to Texas A&M and grew up in the Houston area. Crystal Beach/Galveston has always been a popular destination for my family and I love that we now get to spend more time in one of the most relaxing places you can; THE BEACH!" },
 ];
 export const VALUES = ["Data-driven revenue optimization", "Luxury-level guest experience", "Operational excellence at scale"];

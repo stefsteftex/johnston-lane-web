@@ -11,12 +11,15 @@ import { Photo } from "./Photo";
  * If the browser cannot do this, or the visitor prefers reduced motion, the plain photograph shows.
  */
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+// Add ?motion=mask to any page address to see, tinted red, exactly which parts of each photo move.
+const DEBUG = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("motion") === "mask";
+
 const FRAG = `
 precision mediump float;
 varying vec2 v;
 uniform sampler2D img, mask;
 uniform vec2 size, offset;
-uniform float t, amp, surge, glide, aspect;
+uniform float t, amp, surge, glide, aspect, dbg;
 uniform vec4 car;
 uniform vec2 carSize;
 float box(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
@@ -81,6 +84,8 @@ void main(){
     paint = mix(paint, vec3(0.86, 0.13, 0.09), clamp(lamps, 0.0, 1.0));
     c = mix(c, paint, body * vis);
   }
+  // Checking mode (?motion=mask): what moves is tinted red, what stays still is left as it is.
+  c = mix(c, vec3(1.0, 0.1, 0.1), dbg * m * 0.6);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -103,10 +108,18 @@ function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uin
     const blue = b > r + 10 && b > g - 14 && !paint;
     // Smooth, bright areas in the upper half are sky even when they are not blue (sunsets, overcast).
     const rough = Math.abs(lum - (at(x + 1, y, 0) + at(x + 1, y, 1) + at(x + 1, y, 2)) / 3) + Math.abs(lum - (at(x, y + 1, 0) + at(x, y + 1, 1) + at(x, y + 1, 2)) / 3);
-    const openSky = y < n * 0.5 && lum > 105 && rough < 9;
+    // How sharp the picture is around this spot. Roof lines, walls, windows and leaves have hard edges;
+    // sky and open water do not.
+    let edge = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) edge = Math.max(edge, Math.abs(lum - (at(x + dx, y + dy, 0) + at(x + dx, y + dy, 1) + at(x + dx, y + dy, 2)) / 3));
+    // Trees, lawns and hillsides: green leading, or dark. They never move.
+    const leaf = (g > b + 2 && g >= r - 6) || lum < 55;
+    // A white or pale wall is smooth and bright like an overcast sky, but it is warm and its top is a hard line
+    // against the sky. Open sky has to be cool, very smooth and in the upper part of the picture.
+    const openSky = y < n * 0.45 && lum > 115 && rough < 6 && b >= r - 4 && edge < 14;
     // Gulf water is often grey-green rather than blue: cool, low-colour, mid-brightness.
     const grey = lum > 80 && lum < 190 && b >= r - 6 && g >= r - 6 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
-    m[y * n + x] = blue ? 1 : openSky ? 0.85 : grey ? 0.6 : 0;
+    m[y * n + x] = leaf ? 0 : blue && (edge < 34 || b > r + 30) ? 1 : openSky ? 0.85 : grey && edge < 20 ? 0.6 : 0;
   }
   // The white of a breaking wave is not blue, but it belongs to the water around it.
   const first = m.slice();
@@ -120,6 +133,16 @@ function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uin
       if (xx >= 0 && yy >= 0 && xx < n && yy < n && first[yy * n + xx]! >= 0.6) near++;
     }
     if (near >= 8) m[y * n + x] = 1;
+  }
+  // Pale sky has to hang down from the top of the frame, column by column, without a hard line in between.
+  // A pale wall or roof below the sky line fails this and stays still.
+  for (let x = 0; x < n; x++) {
+    let open = true;
+    for (let y = 0; y < n; y++) {
+      const i = y * n + x, v = m[i]!;
+      if (v === 0.85 && !open) m[i] = 0;
+      if (v === 0) open = false;
+    }
   }
   // Keep only areas that behave like sky or open water: joined to the top edge, or large.
   // A blue wall, roof or car is a small island in the picture and stays still.
@@ -238,7 +261,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
       } catch { return; }
       gl.uniform1i(gl.getUniformLocation(program, "img"), 0);
       gl.uniform1i(gl.getUniformLocation(program, "mask"), 1);
-      const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t"), uAmp = gl.getUniformLocation(program, "amp"), uSurge = gl.getUniformLocation(program, "surge"), uGlide = gl.getUniformLocation(program, "glide");
+      const uSize = gl.getUniformLocation(program, "size"), uOffset = gl.getUniformLocation(program, "offset"), uT = gl.getUniformLocation(program, "t"), uAmp = gl.getUniformLocation(program, "amp"), uSurge = gl.getUniformLocation(program, "surge"), uGlide = gl.getUniformLocation(program, "glide"), uDbg = gl.getUniformLocation(program, "dbg");
       const nums = carKey ? carKey.split(",").map(Number) : null;
       gl.uniform1f(gl.getUniformLocation(program, "aspect"), img.naturalWidth / img.naturalHeight);
       gl.uniform4f(gl.getUniformLocation(program, "car"), nums?.[0] ?? 0, nums?.[1] ?? 0, nums?.[2] ?? 0, nums?.[3] ?? 0);
@@ -259,6 +282,7 @@ export function LivingPhoto({ src, alt, className = "", eager = false, motion }:
         gl.uniform1f(uAmp, reach);
         gl.uniform1f(uSurge, surge);
         gl.uniform1f(uGlide, glide);
+        gl.uniform1f(uDbg, DEBUG ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         frame = requestAnimationFrame(draw);
       };

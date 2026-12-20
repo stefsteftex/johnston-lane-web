@@ -4,7 +4,7 @@ import { Counter, DrawRule, Rise } from "@/components/motion";
 import { Cinema } from "@/components/Moving";
 import { Photo } from "@/components/Photo";
 import { Story } from "@/components/Story";
-import { asset, PHONES, RESERVATIONS_EMAIL } from "@/data/site";
+import { PHONES, RESERVATIONS_EMAIL } from "@/data/site";
 import { CHAPTERS, PARTNERS, VALUES } from "@/data/story";
 import { getCatalog } from "@/lib/guesty/listings";
 
@@ -41,7 +41,9 @@ export default async function AboutPage() {
         <div className="mt-14 grid gap-16 md:grid-cols-2">
           {PARTNERS.map((p) => (
             <article key={p.name} className="grid gap-8 sm:grid-cols-[11rem_1fr]">
-              <Photo src={asset(p.photo)} alt={`Portrait of ${p.name}`} className="lift aspect-[4/5] w-full" />
+              {p.photo
+                ? <Photo src={p.photo} alt={`Portrait of ${p.name}`} className="lift aspect-[4/5] w-full" />
+                : <div aria-hidden="true" className="lift flex aspect-[4/5] w-full items-center justify-center bg-[radial-gradient(120%_90%_at_50%_20%,#2d2b26,#141412)]"><span className="display text-5xl tracking-[0.06em] text-brass-light">{p.name.split(" ").map((w) => w[0]).join("")}</span></div>}
               <div>
                 <h3 className="display text-5xl">{p.name}</h3>
                 <p className="mt-2 text-[0.95rem] text-brass-light">Managing Partner</p>

@@ -23,7 +23,7 @@ export function Hero({ slides, places }: { slides: Slide[]; places: string[] }) 
   }, [reduce, slides.length]);
   const slide = slides[i];
   return (
-    <section ref={ref} className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-night text-ivory">
+    <section ref={ref} className="relative flex h-[100svh] min-h-[34rem] flex-col justify-end overflow-hidden bg-night text-ivory">
       <motion.div aria-hidden="true" className="absolute inset-0" style={reduce ? undefined : { y }}>
         <AnimatePresence>
           {slide && (
@@ -34,12 +34,12 @@ export function Hero({ slides, places }: { slides: Slide[]; places: string[] }) 
         </AnimatePresence>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_16/0.55)_0%,rgb(18_18_16/0.1)_32%,rgb(18_18_16/0.35)_62%,rgb(18_18_16/0.92)_100%)]" />
       </motion.div>
-      <motion.div className="wrap relative pb-4 pt-32 md:pb-5" style={reduce ? undefined : { opacity: fade }}>
-        <Rise as="h1" lines={["Life slows down", "on Johnston Lane."]} className="display text-[clamp(3rem,7.4vw,7.25rem)]" delay={0.2} />
-        <motion.p className="mt-7 max-w-xl text-xl text-mist" initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }}>
+      <motion.div className="wrap relative pb-3 pt-28 md:pb-5" style={reduce ? undefined : { opacity: fade }}>
+        <Rise as="h1" lines={["Life slows down", "on Johnston Lane."]} className="display text-[clamp(2.5rem,min(7.4vw,10.5svh),7.25rem)]" delay={0.2} />
+        <motion.p className="mt-[2.2svh] max-w-xl text-[clamp(1rem,2.3svh,1.25rem)] text-mist" initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }}>
           Your portal for Private Residential Rentals on the Gulf Coast, in the Smoky Mountains and Broken Bow.
         </motion.p>
-        <motion.div className="mt-14" initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.9 }}>
+        <motion.div className="mt-[4.5svh]" initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.9 }}>
           <SearchBar places={places} />
         </motion.div>
         {slide && slides.length > 1 && (
