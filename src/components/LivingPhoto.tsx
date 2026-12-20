@@ -209,8 +209,9 @@ export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean
 const TUNED: Record<string, PhotoMotion> = {
   // Clouds and Mountains Lodge: the blue ridgelines would read as sky. Only the band of sky above them moves.
   "d55d3579-d037-4b-mv5iy": { glide: true, speed: 0.6, still: [[0, 0.075, 1, 1]] },
-  // Inspiration Point pool: pines stand against the sky, and the pool chairs are blue.
-  "e65f2336-4483-4e-9iZxG": { still: [[0, 0.62, 0.24, 1], [0.66, 0, 1, 1]] },
+  // Inspiration Point pool: sky shows through the pines, so the sky and trees stay still and only the pool moves.
+  // The blue chairs along both sides of the pool stay still too.
+  "e65f2336-4483-4e-9iZxG": { still: [[0, 0, 1, 0.6], [0, 0.56, 0.22, 0.72], [0.68, 0.5, 1, 0.76]] },
 };
 const tunedFor = (src?: string | null) => (src ? TUNED[src.split("/").pop() ?? ""] : undefined);
 
