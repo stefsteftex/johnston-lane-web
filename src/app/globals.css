@@ -13,6 +13,18 @@
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-sans: "Jost Variable", "Jost", system-ui, sans-serif;
   --ease-lane: cubic-bezier(0.22, 0.8, 0.2, 1);
+  /* Hollands Atelier (/hollands): a separate brand, so its own palette and type. */
+  --color-hl-bone: #f3eee6;
+  --color-hl-ink: #221d19;
+  --color-hl-dark: #2b2520;
+  --color-hl-rule: #c9c3b8;
+  --color-hl-body: #4a433b;
+  --color-hl-muted: #625a50;
+  --color-hl-sand: #e9e1d4;
+  --color-hl-emerald: #1f4d3a;
+  --color-hl-gold: #c9b48a;
+  --font-hl-serif: "Newsreader Variable", Georgia, serif;
+  --font-hl-sans: "Archivo Variable", system-ui, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -92,6 +104,8 @@ body {
 .breathe { animation: breathe 7s ease-in-out infinite alternate; }
 @keyframes sheen-slide { to { background-position: -220% 0; } }
 .sheen-move { animation: sheen-slide 7s linear infinite; }
+
+.hl-cap { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; }
 
 .flip { perspective: 1400px; }
 .flip-inner { transform-style: preserve-3d; transition: transform 0.9s var(--ease-lane); }
