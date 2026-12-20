@@ -90,7 +90,7 @@ void main(){
 }`;
 
 /** Marks the parts of a picture that are water or open sky, on a coarse grid. */
-function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uint8Array | null {
+function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 144): Uint8Array | null {
   const canvas = document.createElement("canvas");
   canvas.width = n; canvas.height = n;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -119,7 +119,7 @@ function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uin
     const openSky = y < n * 0.45 && lum > 115 && rough < 6 && b >= r - 4 && edge < 14;
     // Gulf water is often grey-green rather than blue: cool, low-colour, mid-brightness.
     const grey = lum > 80 && lum < 190 && b >= r - 6 && g >= r - 6 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
-    m[y * n + x] = leaf ? 0 : blue && (edge < 34 || b > r + 30) ? 1 : openSky ? 0.85 : grey && edge < 20 ? 0.6 : 0;
+    m[y * n + x] = leaf ? 0 : blue && (edge < 34 || b > r + 30) ? 1 : openSky ? 0.85 : grey && edge < 30 ? 0.6 : 0;
   }
   // The white of a breaking wave is not blue, but it belongs to the water around it.
   const first = m.slice();
@@ -179,7 +179,7 @@ function fluidMask(image: HTMLImageElement, still: number[][] = [], n = 72): Uin
     }
   }
   // Soften the edges so nothing tears where water meets land.
-  for (let pass = 0; pass < 5; pass++) {
+  for (let pass = 0; pass < 7; pass++) {
     const out = new Float32Array(n * n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       let s = 0;
@@ -204,7 +204,18 @@ export type PhotoMotion = { speed?: number; strength?: number; reverse?: boolean
   /** Boxes that must never move, as [left, top, right, bottom] fractions of the picture. */
   still?: number[][] };
 
-export function LivingPhoto({ src, alt, className = "", eager = false, motion }: { src?: string | null; alt: string; className?: string; eager?: boolean; motion?: PhotoMotion }) {
+// Settings for photographs the automatic rules cannot sort out on their own, wherever the photo appears.
+// Keyed by the photo's file name on Guesty's image host. Boxes are [left, top, right, bottom] fractions of the photo.
+const TUNED: Record<string, PhotoMotion> = {
+  // Clouds and Mountains Lodge: the blue ridgelines would read as sky. Only the band of sky above them moves.
+  "d55d3579-d037-4b-mv5iy": { glide: true, speed: 0.6, still: [[0, 0.075, 1, 1]] },
+  // Inspiration Point pool: pines stand against the sky, and the pool chairs are blue.
+  "e65f2336-4483-4e-9iZxG": { still: [[0, 0.62, 0.24, 1], [0.66, 0, 1, 1]] },
+};
+const tunedFor = (src?: string | null) => (src ? TUNED[src.split("/").pop() ?? ""] : undefined);
+
+export function LivingPhoto({ src, alt, className = "", eager = false, motion: given }: { src?: string | null; alt: string; className?: string; eager?: boolean; motion?: PhotoMotion }) {
+  const motion = { ...tunedFor(src), ...given, still: [...(tunedFor(src)?.still ?? []), ...(given?.still ?? [])] };
   const pace = (motion?.speed ?? 1) * (motion?.reverse ? -1 : 1);
   const reach = motion?.strength ?? 1;
   const surge = motion?.surge ? 1 : 0;
