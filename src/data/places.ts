@@ -77,13 +77,17 @@ const BOOK = `Open a home and choose your dates, or call Reservations at ${PHONE
 
 export const townFaq = (town: string, homes: Home[]): [string, string][] => {
   const pets = homes.filter((h) => h.tags.includes("Pet friendly")).map((h) => h.name);
+  const tagged = (tag: string, words: string): [string, string][] => {
+    const names = homes.filter((h) => h.tags.includes(tag)).map((h) => h.name);
+    return names.length ? [[`Which ${town} rentals ${words}?`, `${names.join(", ")}.`]] : [];
+  };
   const big = homes[0];
   return [
     [`How many vacation rentals does Johnston Lane have in ${town}?`, `${homes.length} ${homes.length === 1 ? "home" : "homes"} in ${town} right now.`],
     [`Which ${town} rentals are pet friendly?`, pets.length ? `${pets.join(", ")}. If you have your eye on another home, ask us before you book.` : `None of our ${town} homes is listed as pet friendly right now.`],
     [`What is the largest rental in ${town}?`, big ? `${big.name}: ${big.bedrooms} bedrooms, sleeps ${big.sleeps}.` : "Details to follow."],
-    ["Can I bring my dog?", PETS],
-    ["What time are check-in and check-out?", "Check-in is from 4 PM and check-out is by 10 AM. Early check-in and late check-out depend on the day, so ask us first."],
+    ...tagged("Beachfront", "are beachfront"),
+    ...tagged("Private pool", "have a private pool"),
     ["Can I bring my dog?", PETS],
     ["What time are check-in and check-out?", "Check-in is from 4 PM and check-out is by 10 AM. Early check-in and late check-out depend on the day, so ask us first."],
     ["How do I book?", BOOK],

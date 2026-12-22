@@ -95,3 +95,10 @@ test("structured data names the business and each rental", () => {
   assert.equal(rental["@type"], "VacationRental");
   assert.equal(rental.url, `${SITE_URL}/stays/${home.slug}`);
 });
+
+test("no town page repeats a question", () => {
+  for (const slug of TOWN_SLUGS) {
+    const questions = townFaq(townName(slug)!, townHomes(townName(slug)!)).map(([q]) => q);
+    assert.equal(new Set(questions).size, questions.length, `${slug}: ${questions.join(" | ")}`);
+  }
+});
