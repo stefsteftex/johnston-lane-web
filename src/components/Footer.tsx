@@ -35,7 +35,7 @@ export function Footer() {
         </ul>
       </div>
       <div className="wrap flex flex-wrap justify-between gap-3 border-t border-ivory/10 py-6 text-sm text-mist">
-        <p>Johnston Lane, formerly Southern Sands.</p>
+        <p>Johnston Lane, <Link href="/welcome" className="hover:text-brass-light">formerly Southern Sands</Link>.</p>
         <p>Founded by Jason Johnston and Mark Lane.</p>
       </div>
     </footer>

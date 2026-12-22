@@ -1,4 +1,4 @@
-import { SAMPLE_HOMES } from "./homes";
+import { SAMPLE_HOMES } from "./homes.ts";
 // Team, phone lines and destinations carried over from the Lovable site on Dec 19, 2026.
 // Keep the team list exactly as the owner supplied it.
 const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "https://johnstonlane.com";

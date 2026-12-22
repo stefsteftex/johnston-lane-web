@@ -6,7 +6,11 @@ import { notFound } from "next/navigation";
 import { HomeCard } from "@/components/HomeCard";
 import { Cinema, Filmstrip } from "@/components/Moving";
 import { Counter, DrawRule, Rise } from "@/components/motion";
-import { TAG_LIST } from "@/data/homes";
+import { slugify, TAG_LIST } from "@/data/homes";
+import { editionDescription, editionTitle, findEdition, findScope, TOWN_SLUGS } from "@/data/places";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { AmenityRow, OwnerCta } from "@/components/seo/Parts";
+import { breadcrumbSchema, pageMeta } from "@/lib/seo";
 import { COMING_SOON, DESTINATIONS, NOTES, PHONES, RESERVATIONS_EMAIL } from "@/data/site";
 import { getCatalog } from "@/lib/guesty/listings";
 
@@ -19,11 +23,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const open = DESTINATIONS.find((d) => d.slug === slug);
+  const open = findEdition(slug);
   const soon = COMING_SOON.find((d) => d.slug === slug);
-  if (open) return { title: `${open.name} residences`, description: `${open.line} ${open.places}.`, alternates: { canonical: `/destinations/${slug}` } };
-  if (soon) return { title: `${soon.name}, coming soon`, description: `Johnston Lane is coming soon to ${soon.name}, ${soon.region}.`, alternates: { canonical: `/destinations/${slug}` } };
-  return { title: "Destination not found" };
+  if (open) return pageMeta({ title: editionTitle(open), description: editionDescription(open), path: `/destinations/${slug}` });
+  if (soon) return pageMeta({ title: `${soon.name}, ${soon.region}: Coming Soon | Johnston Lane`, description: `Johnston Lane is coming soon to ${soon.name}, ${soon.region}. Ask to hear when it opens, or talk to Sales about your home there.`, path: `/destinations/${slug}`, image: { url: soon.photo, alt: `${soon.name}, ${soon.region}` } });
+  return { title: "Destination not found", robots: { index: false } };
 }
 
 export default async function DestinationPage({ params }: Props) {
@@ -67,8 +71,9 @@ export default async function DestinationPage({ params }: Props) {
   const q = `/stays?place=${encodeURIComponent(d.name)}`;
   return (
     <>
+      <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Destinations", path: "/destinations" }, { name: d.name, path: `/destinations/${slug}` }])} />
       <Cinema src={d.photo} alt={`${d.name}: ${d.places}`} height="min-h-[100svh]" motion={d.motion}>
-        <Rise as="h1" lines={[d.name]} className="display text-[clamp(3.6rem,12vw,11rem)]" />
+        <Rise as="h1" lines={[d.name, "vacation rentals"]} className="display text-[clamp(3rem,9vw,8.5rem)]" />
         <p className="mt-3 max-w-xl text-2xl text-mist">{d.line}</p>
         <Link href={q} className="btn btn-brass mt-10">See {residences(here.length)}</Link>
       </Cinema>
@@ -98,7 +103,7 @@ export default async function DestinationPage({ params }: Props) {
               <div key={t.town}>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <h3 className="display text-5xl">{t.town}</h3>
-                  <Link href={`/stays?place=${encodeURIComponent(t.town)}`} className="btn btn-line">All {t.homes.length} in {t.town}</Link>
+                  <Link href={TOWN_SLUGS.includes(slugify(t.town)) ? `/destinations/gulf-coast/${slugify(t.town)}` : `/stays?place=${encodeURIComponent(t.town)}`} className="btn btn-line">All {t.homes.length} in {t.town}</Link>
                 </div>
                 <div className="mt-10 grid gap-10 md:grid-cols-3">{t.homes.filter((h) => h.photos.length).slice(0, 3).map((h) => <HomeCard key={h.slug} home={h} />)}</div>
               </div>
@@ -125,6 +130,14 @@ export default async function DestinationPage({ params }: Props) {
         </section>
       )}
 
+      <section className="wrap py-24" aria-labelledby="all-h">
+        <h2 id="all-h" className="display text-[clamp(2.2rem,4vw,3.6rem)]">Every residence in {d.name}</h2>
+        <AmenityRow scope={findScope("edition", slug)} />
+        <ul className="mt-10 grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+          {here.map((h) => <li key={h.slug} className="border-b border-ink/10 pb-3"><Link href={`/stays/${h.slug}`} className="link">{h.name}</Link><span className="text-[0.9rem] text-olive">, {h.bedrooms} bedrooms, sleeps {h.sleeps}</span></li>)}
+        </ul>
+      </section>
+
       {notes.length > 0 && (
         <section className="bg-ink py-28 text-ivory">
           <div className="wrap">
@@ -150,6 +163,7 @@ export default async function DestinationPage({ params }: Props) {
           </div>
         </Cinema>
       )}
+      <OwnerCta place={d.name === "Broken Bow" ? d.name : `the ${d.name}`} />
     </>
   );
 }

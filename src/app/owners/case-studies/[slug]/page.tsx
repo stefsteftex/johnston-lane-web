@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cinema } from "@/components/Moving";
@@ -15,7 +16,7 @@ export function generateStaticParams() { return CASES.map((c) => ({ slug: caseSl
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = findCase((await params).slug);
   if (!c) return { title: "Case study not found" };
-  return { title: `${c.name} case study`, description: `${c.name} in ${c.place}: ${c.before !== undefined ? `annual gross revenue from ${k(c.before)} to ${k(c.after, c.plus)}` : `${k(c.after, c.plus)} in annual gross revenue, year one`} with Johnston Lane.`, alternates: { canonical: `/owners/case-studies/${caseSlug(c)}` } };
+  return pageMeta({ title: `${c.name} Case Study, ${c.place} | Johnston Lane`, description: `${c.name} in ${c.place}: ${c.before !== undefined ? `annual gross revenue from ${k(c.before)} to ${k(c.after, c.plus)}` : `${k(c.after, c.plus)} in annual gross revenue, year one`} with Johnston Lane.`, path: `/owners/case-studies/${caseSlug(c)}` });
 }
 
 export default async function CasePage({ params }: Props) {

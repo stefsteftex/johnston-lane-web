@@ -24,7 +24,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
         </button>
         {photos.slice(1, 5).map((p, i) => (
           <button key={p} type="button" onClick={() => setAt(i + 1)} className="group relative hidden overflow-hidden md:block" aria-label={`Open photograph ${i + 2} of ${name}`}>
-            <LivingPhoto src={small(p)} alt="" className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
+            <LivingPhoto src={small(p)} alt={`${name}, photograph ${i + 2}`} className="aspect-[4/3] h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
             {i === 3 && photos.length > 5 && <span className="absolute inset-0 flex items-center justify-center bg-night/55 text-ivory">All {photos.length} photographs</span>}
           </button>
         ))}

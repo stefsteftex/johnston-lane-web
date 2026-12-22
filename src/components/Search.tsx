@@ -28,6 +28,7 @@ export function Search({ homes, places, initial, live, datesApplied }: Props) {
 
   return (
     <div className="pt-24">
+      <h1 className="sr-only">{initial.place ? `Vacation rentals in ${initial.place}` : "All vacation rentals"}</h1>
       <div className="wrap py-8">
         <SearchBar places={places} initial={initial} tone="plain" />
         <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">

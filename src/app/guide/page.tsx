@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { GuideTabs } from "@/components/GuideTabs";
 import { Rise } from "@/components/motion";
@@ -6,7 +7,7 @@ import { CONCIERGE } from "@/data/guide";
 import { SAMPLE_HOMES } from "@/data/homes";
 import { PHONES } from "@/data/site";
 
-export const metadata: Metadata = { title: "Local guides", description: "Local guides for Galveston, Crystal Beach, the Smoky Mountains and Broken Bow: where to eat, what to do, and concierge services.", alternates: { canonical: "/guide" } };
+export const metadata: Metadata = staticMeta("/guide");
 
 const photo = (slug: string, k = 0) => SAMPLE_HOMES.find((h) => h.slug === slug)?.photos[k];
 // One of our own residences stands for each place.

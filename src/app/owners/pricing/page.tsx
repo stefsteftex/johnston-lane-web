@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { Rise } from "@/components/motion";
 import { EstimateForm, Faq } from "@/components/OwnerParts";
 import { FEE_ANSWER, PRICING_FAQ } from "@/data/owner-extras";
 import { PILLARS, REFERRAL } from "@/data/owners";
 
-export const metadata: Metadata = { title: "Management pricing", description: "What vacation rental management with Johnston Lane costs and what it covers.", alternates: { canonical: "/owners/pricing" } };
+export const metadata: Metadata = staticMeta("/owners/pricing");
 
 export default function PricingPage() {
   return (

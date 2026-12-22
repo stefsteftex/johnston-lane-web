@@ -17,7 +17,7 @@ const NAV = [
 
 export function Header() {
   const path = usePathname();
-  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path === "/terms" || path === "/privacy" || path.startsWith("/destinations/");
+  const overPhoto = path === "/" || path === "/welcome" || path === "/about" || path === "/terms" || path === "/privacy" || /^\/destinations\/[^/]+$/.test(path); // Town and amenity pages below a destination open on plain ivory.
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {

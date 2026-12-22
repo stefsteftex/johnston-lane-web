@@ -28,7 +28,7 @@ export function Hero({ slides, places }: { slides: Slide[]; places: string[] }) 
         <AnimatePresence>
           {slide && (
             <motion.div key={slide.src} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 2.2, ease: "easeInOut" }}>
-              <div className="breathe h-full w-full"><LivingPhoto src={slide.src} alt="" eager motion={{ surge: true }} className="h-full w-full" /></div>
+              <div className="breathe h-full w-full"><LivingPhoto src={slide.src} alt={`${slide.name}, ${slide.place}`} eager motion={{ surge: true }} className="h-full w-full" /></div>
             </motion.div>
           )}
         </AnimatePresence>

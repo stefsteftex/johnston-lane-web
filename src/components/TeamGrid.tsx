@@ -16,7 +16,7 @@ function Card({ p, dept }: { p: Person; dept: string }) {
         <button type="button" aria-expanded={open} aria-label={`${p.name}, ${p.title}. Show bio`} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}
           className="flip-face lift group absolute inset-0 overflow-hidden bg-stone text-left">
           {p.photo
-            ? <Photo src={p.photo} alt="" className="h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
+            ? <Photo src={p.photo} alt={p.name} className="h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
             : (
               <span aria-hidden="true" className="flex h-full flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_50%_20%,#2d2b26,#141412)] pb-16">
                 <span className="flex h-36 w-36 items-center justify-center rounded-full ring-1 ring-brass/60">

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import { Rise } from "@/components/motion";
 import { Projector } from "@/components/Projector";
 
-export const metadata: Metadata = { title: "Instant Property Rental Projection", description: "See a range of what your vacation rental could earn with Johnston Lane, and which amenities move it toward the top of that range.", alternates: { canonical: "/owners/projector" } };
+export const metadata: Metadata = staticMeta("/owners/projector");
 
 export default function ProjectorPage() {
   return (

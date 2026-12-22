@@ -1,0 +1,2 @@
+export type HomeDetail = { u?: string; ba?: number; tag?: string; ab?: string; beds?: string[]; hl?: string[]; nb?: string[]; pf?: string[]; no?: string[]; ph?: string[] };
+// u = optional old-site path, ba = bathrooms, tag = intro line, ab = about the house, beds = sleeping arrangements, hl = highlights, nb = nearby (place — time), pf = good for, no = things to know, ph = photo paths

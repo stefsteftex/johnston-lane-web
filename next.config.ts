@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { allRedirects } from "./src/data/redirects.ts";
 
 const nextConfig: NextConfig = {
   images: {
@@ -8,6 +9,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.guesty.com" },
       { protocol: "https", hostname: "johnstonlane.com" },
     ],
+  },
+  // Old addresses from southernsandspmg.com and the earlier johnstonlane.com site (see src/data/redirects.ts).
+  async redirects() {
+    return allRedirects();
   },
   turbopack: {
     rules: {

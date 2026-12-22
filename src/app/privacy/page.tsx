@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import { LegalBlock } from "@/components/LegalBlocks";
 import { PRIVACY_DATES, PRIVACY_TITLE, parsePrivacy } from "@/data/privacy";
 
-export const metadata: Metadata = { title: "Privacy policy", description: "How Johnston Lane collects, uses and protects personal information.", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = staticMeta("/privacy");
 
 const TONES = ["bg-white/70", "bg-stone/70", "bg-[#ece3d2]"];
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import { LegalBlock, Rich } from "@/components/LegalBlocks";
 import { ACKNOWLEDGMENT, AGREEMENT_TITLE, SHORT_VERSION, parseAgreement } from "@/data/terms";
 
-export const metadata: Metadata = { title: "Guest rental agreement", description: "The Johnston Lane guest rental agreement and guest terms.", alternates: { canonical: "/terms" } };
+export const metadata: Metadata = staticMeta("/terms");
 
 // Sections take turns between three paper tones so a long agreement reads as chapters, not one sheet.
 const TONES = ["bg-white/70", "bg-stone/70", "bg-[#ece3d2]"];

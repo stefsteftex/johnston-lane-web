@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { LivingPhoto } from "@/components/LivingPhoto";
 import { Rise } from "@/components/motion";
@@ -7,7 +8,7 @@ import { CASES } from "@/data/owners";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Case studies", description: "Annual gross revenue before and after Johnston Lane management, home by home.", alternates: { canonical: "/owners/case-studies" } };
+export const metadata: Metadata = staticMeta("/owners/case-studies");
 
 export default async function CasesPage() {
   const { homes } = await getCatalog();

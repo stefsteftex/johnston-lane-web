@@ -1,6 +1,6 @@
 // Full-service property management page. Facts come from owners.ts, site.ts and Stef's own
 // Short Term Consulting site (shorttermconsulting.com); no new figures, fees or guarantees.
-import { OWNER_FAQ } from "./owners";
+import { OWNER_FAQ } from "./owners.ts";
 
 export const MGMT_TITLE = "Full-Service Vacation Rental Property Management | Johnston Lane";
 export const MGMT_DESCRIPTION = "What full-service short-term rental management with Johnston Lane includes: pricing, listings, guests, cleaning, maintenance and owner reporting.";

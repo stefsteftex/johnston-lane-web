@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { DrawRule, Rise } from "@/components/motion";
 import { EstimateForm, Faq } from "@/components/OwnerParts";
-import { COMPARE, MGMT_DESCRIPTION, MGMT_FAQ, MGMT_SUMMARY, ONBOARDING, SERVICES, SYSTEM } from "@/data/owner-management";
+import { COMPARE, MGMT_FAQ, MGMT_SUMMARY, ONBOARDING, SERVICES, SYSTEM } from "@/data/owner-management";
 
-export const metadata: Metadata = { title: "Full-service property management", description: MGMT_DESCRIPTION, alternates: { canonical: "/owners/management" } };
+export const metadata: Metadata = staticMeta("/owners/management");
 
 export default function ManagementPage() {
   return (

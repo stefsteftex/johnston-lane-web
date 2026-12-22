@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import { LivingPhoto } from "@/components/LivingPhoto";
 import Link from "next/link";
 import { residences } from "@/lib/format";
@@ -8,7 +9,7 @@ import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Destinations", description: "Where Johnston Lane keeps residences: the Texas Gulf Coast, the Smoky Mountains and Broken Bow.", alternates: { canonical: "/destinations" } };
+export const metadata: Metadata = staticMeta("/destinations");
 
 export default async function DestinationsPage() {
   const { homes } = await getCatalog();

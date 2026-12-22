@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { Rise } from "@/components/motion";
 import { DESTINATIONS, NOTES } from "@/data/site";
 
-export const metadata: Metadata = { title: "Journal", description: "Notes from the Johnston Lane team on each destination.", alternates: { canonical: "/notes" } };
+export const metadata: Metadata = staticMeta("/notes");
 
 export default function NotesPage() {
   return (

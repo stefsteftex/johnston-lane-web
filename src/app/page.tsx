@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { LivingPhoto } from "@/components/LivingPhoto";
 import { residences } from "@/lib/format";
@@ -10,6 +12,7 @@ import { Cinema, Filmstrip } from "@/components/Moving";
 import { COMING_SOON, DESTINATIONS } from "@/data/site";
 import { getCatalog, getFeatured } from "@/lib/guesty/listings";
 
+export const metadata: Metadata = staticMeta("/");
 export const revalidate = 3600;
 
 export default async function HomePage() {

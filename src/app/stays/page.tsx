@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import { Search } from "@/components/Search";
 import { DESTINATIONS } from "@/data/site";
 import { availableListingIds, getCatalog } from "@/lib/guesty/listings";
 
-export const metadata: Metadata = { title: "Residences", description: "Every Johnston Lane residence on the Gulf Coast, in the Smoky Mountains and at Broken Bow. Search by place, dates and guests.", alternates: { canonical: "/stays" } };
+export const metadata: Metadata = staticMeta("/stays");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 

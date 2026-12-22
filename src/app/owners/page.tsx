@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { Cinema } from "@/components/Moving";
 import { Counter, DrawRule, Rise } from "@/components/motion";
@@ -8,7 +9,7 @@ import { CASES, OWNER_FAQ, OWNER_QUOTES, PILLARS, REFERRAL } from "@/data/owners
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "For owners", description: "Owner-founded vacation rental management in Galveston, Crystal Beach and the Smoky Mountains. Get an instant rental projection.", alternates: { canonical: "/owners" } };
+export const metadata: Metadata = staticMeta("/owners");
 
 export default async function OwnersPage() {
   const { homes } = await getCatalog();

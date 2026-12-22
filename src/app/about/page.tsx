@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { staticMeta } from "@/data/meta";
 import Link from "next/link";
 import { Counter, DrawRule, Rise } from "@/components/motion";
 import { Cinema } from "@/components/Moving";
@@ -9,7 +10,7 @@ import { CHAPTERS, PARTNERS, VALUES } from "@/data/story";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Our story", description: "How two Galveston owners built Southern Sands and became Johnston Lane: the story, the partners, and how to reach a person.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = staticMeta("/about");
 
 // The pier, its rides and the town behind stay still in the opening picture; only the open water moves.
 // Boxes are [left, top, right, bottom] as fractions of the photograph.

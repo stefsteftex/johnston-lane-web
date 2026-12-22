@@ -49,3 +49,10 @@ npm run build      # production build
 npm test           # rules for tokens, rate limits and quote totals
 npm run typecheck
 ```
+
+## Search and old addresses
+
+- Titles and descriptions: `src/data/meta.ts` for fixed pages, `src/data/places.ts` for destinations, towns and amenities, `homeTitle` in `src/lib/seo.ts` for residences.
+- Structured data (`src/lib/seo.ts`): the business on every page, a vacation rental on each residence, questions on town and amenity pages.
+- Redirects (`src/data/redirects.ts`): every southernsandspmg.com page, plus addresses from the earlier johnstonlane.com site. The southernsandspmg.com ones start working once that domain is added to the Vercel project.
+- Residence text comes from Guesty first. Until Guesty sends it, `src/data/home-details` fills in, leaving out lines that contradict the bedroom or guest count.
