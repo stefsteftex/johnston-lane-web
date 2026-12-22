@@ -17,13 +17,7 @@ function Card({ p, dept }: { p: Person; dept: string }) {
           className="flip-face lift group absolute inset-0 overflow-hidden bg-stone text-left">
           {p.photo
             ? <Photo src={p.photo} alt="" className="h-full w-full transition-transform duration-[1600ms] group-hover:scale-105" />
-            : (
-              <span aria-hidden="true" className="flex h-full flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_50%_20%,#2d2b26,#141412)] pb-16">
-                <span className="flex h-36 w-36 items-center justify-center rounded-full ring-1 ring-brass/60">
-                  <span className="display text-6xl tracking-[0.06em] text-brass-light">{initials(p.name)}</span>
-                </span>
-              </span>
-            )}
+            : <span aria-hidden="true" className="flex h-full items-center justify-center bg-[linear-gradient(150deg,#e4dccd,#cfc3aa)]"><span className="display text-8xl sheen-text">{initials(p.name)}</span></span>}
           <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgb(18_18_16/0.85))] p-5 pt-16 text-ivory">
             <span className="display block text-3xl leading-tight">{p.name}</span>
             <span className="mt-1 block text-[0.9rem] text-mist">{p.title}</span>
