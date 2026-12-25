@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { staticMeta } from "@/data/meta";
+import { CancellationPolicy } from "@/components/CancellationPolicy";
 import { LegalBlock, Rich } from "@/components/LegalBlocks";
 import { ACKNOWLEDGMENT, AGREEMENT_TITLE, SHORT_VERSION, parseAgreement } from "@/data/terms";
 
@@ -32,13 +33,15 @@ export default function TermsPage() {
         </section>
       )}
 
+      <CancellationPolicy />
+
       <div className="wrap grid gap-14 py-20 lg:grid-cols-[16rem_1fr]">
         <nav aria-label="Sections" className="hidden lg:block">
           <ol className="sticky top-32 max-h-[75vh] space-y-2 overflow-y-auto border-l border-brass/60 pl-5 text-[0.9rem] text-olive">
             {sections.map((s) => <li key={s.id}><a className="hover:text-brass-deep" href={`#${s.id}`}>{s.n}. {s.title}</a></li>)}
           </ol>
         </nav>
-        <article className="max-w-[78ch] space-y-6">
+        <article className="min-w-0 max-w-[78ch] space-y-6">
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} className={`scroll-mt-32 border-l-2 border-brass p-7 md:p-9 ${TONES[i % TONES.length]}`}>
               <h2 className="display flex items-baseline gap-4 text-3xl"><span className="text-5xl text-brass">{s.n}</span>{s.title}</h2>

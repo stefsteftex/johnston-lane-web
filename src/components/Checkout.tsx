@@ -87,6 +87,7 @@ export function Checkout({ listingId, name, place, checkIn, checkOut, guests }: 
         <div id="guesty-card" className="mt-6 min-h-[12rem] bg-white/70 p-4 ring-1 ring-ink/15" />
         {!cardReady && !error && <p className="mt-3 text-[0.95rem] text-olive">Loading the secure card form.</p>}
         <label className="mt-8 flex items-start gap-3 text-[0.95rem]"><input type="checkbox" required className="mt-1.5 h-4 w-4 accent-[#9c7a45]" /><span>The lead guest is 25 or older and accepts the rental terms and cancellation policy.</span></label>
+        <p className="mt-3 text-[0.95rem] text-olive">Full refund if you cancel 31 or more days before arrival. Booking 15 to 30 days out? You have 24 hours to change your mind. <a className="link" href="/terms#policies" target="_blank" rel="noopener noreferrer">Read the policy<span className="sr-only"> (opens in a new tab)</span></a></p>
         {error && <p role="alert" className="mt-6 text-[#8a2f1d]">{error} Reservations: <a className="link" href={`tel:${PHONES.reservations.tel}`}>{PHONES.reservations.display}</a>.</p>}
         <button type="submit" disabled={!quote || !cardReady || !cardValid || busy} className="btn btn-brass mt-8 disabled:opacity-40">{busy ? "Confirming" : quote ? `Pay ${fmt(quote.total, quote.currency)} and book` : "Pay and book"}</button>
       </form>

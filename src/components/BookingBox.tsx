@@ -69,7 +69,8 @@ export function BookingBox({ listingId, slug, name, maxGuests, live, initial }: 
       {quote && !busy
         ? <Link href={`/checkout?slug=${slug}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`} className="btn btn-brass mt-6 w-full">Book these dates</Link>
         : <button type="button" disabled className="btn mt-6 w-full">Book these dates</button>}
-      <p className="mt-4 text-sm text-olive">Booking is confirmed straight away. The lead guest must be 25 or older.</p>
+      <p className="mt-4 text-sm text-olive">Full refund if you cancel 31 or more days before arrival. Booking 15 to 30 days out? You have 24 hours to change your mind. <Link className="link" href="/terms#policies">Cancellation policy</Link></p>
+      <p className="mt-2 text-sm text-olive">Booking is confirmed straight away. The lead guest must be 25 or older.</p>
     </aside>
   );
 }
