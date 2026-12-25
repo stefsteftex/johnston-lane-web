@@ -1,10 +1,10 @@
 import type { Block } from "@/data/terms";
 import type { PBlock } from "@/data/privacy";
 
-/** Turns [text](href) into a link. Only web, email and phone addresses match; anything else stays as text. */
+/** Turns [text](href) into a link. Only web, email and phone addresses and pages on this site match; anything else stays as text. */
 function Links({ text }: { text: string }) {
   // split() with two groups gives: text, label, href, text, label, href, text
-  const parts = text.split(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:)[^)\s]+)\)/g);
+  const parts = text.split(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:|\/(?!\/))[^)\s]+)\)/g);
   return <>{parts.map((part, i) => (i % 3 === 0 ? part : i % 3 === 1 ? <a key={i} className="link break-words" href={parts[i + 1]}>{part}</a> : null))}</>;
 }
 

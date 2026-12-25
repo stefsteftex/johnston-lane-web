@@ -63,7 +63,7 @@ export const siteRedirects = (): Redirect[] => [
   ...[...RETIRED].map((slug) => here(`/stays/${slug}`, "/stays")),
   here("/owners/galveston", "/owners/management"), here("/owners/crystal-beach", "/owners/management"), here("/owners/smoky-mountains", "/owners/management"),
   here("/the-lane", "/destinations"), here("/itinerary", "/guide"), here("/editions", "/destinations"), here("/editions/:path*", "/destinations"),
-  here("/account", "/stays"), here("/auth", "/stays"), here("/saved", "/stays"), here("/trips", "/stays"), here("/trips/:path*", "/stays"),
+  here("/auth", "/account"), here("/saved", "/account"), here("/trips", "/stays"), here("/trips/:path*", "/stays"),
   here("/booking-confirmation", "/stays"), here("/booking-status", "/stays"), here("/guesty-search.html", "/stays"),
   here("/brand", "/about"), here("/brand-directions", "/about"),
 ];

@@ -13,7 +13,8 @@ import { SITE_URL } from "../src/data/site.ts";
 import { DESCRIPTION_MAX, TITLE_MAX, homeDescription, homeTitle, organizationSchema, vacationRentalSchema } from "../src/lib/seo.ts";
 import { NOT_CARRIED_OVER, OLD_HOME_PATHS } from "./old-site-homes.ts";
 
-const pages = new Set([...pagePaths(), ...SAMPLE_HOMES.map((h) => `/stays/${h.slug}`)]);
+// /account is a real page kept out of search, so it is not in pagePaths().
+const pages = new Set(["/account", ...pagePaths(), ...SAMPLE_HOMES.map((h) => `/stays/${h.slug}`)]);
 /** The first matching redirect, read the way Next.js reads it: in order and ignoring case. */
 const match = (list: Redirect[], path: string) => list.find((r) => {
   const pattern = r.source.replace("\\+", "+");

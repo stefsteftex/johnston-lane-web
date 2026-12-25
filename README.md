@@ -12,6 +12,7 @@ Without any keys the site runs on the residence list carried over from the Lovab
 | Residences with split map | `/stays` |
 | Residence | `/stays/<slug>` (same addresses as the Lovable site) |
 | Checkout (GuestyPay) | `/checkout` |
+| Guest account: sign-in by emailed code, saved homes, delete my account | `/account` |
 | Our story | `/about` |
 | Team, with portraits that spin to bios | `/team` |
 | Destinations | `/destinations` |
@@ -24,6 +25,7 @@ See `.env.example`. Never commit real values.
 
 - `GUESTY_CLIENT_ID`, `GUESTY_CLIENT_SECRET`: Booking Engine API keys.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: shared store. Required in production. Guesty allows very few token requests a day, so the token is held here and shared by every server instance. Live booking stays off in production without it.
+- `RESEND_API_KEY`, `RESEND_FROM`: email. Guest accounts open once these and the Upstash pair are set; until then `/account` says so and gives the contact details for data requests.
 - `NEXT_PUBLIC_MAPBOX_TOKEN`: Mapbox public token, restricted to johnstonlane.com and localhost.
 
 ## How the Guesty layer behaves
