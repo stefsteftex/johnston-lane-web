@@ -5,7 +5,7 @@ import { BookingBox } from "@/components/BookingBox";
 import { Gallery } from "@/components/Gallery";
 import { HomeCard } from "@/components/HomeCard";
 import { SaveHome } from "@/components/SaveHome";
-import { accountsReady } from "@/lib/account/server";
+import { signInOpen } from "@/lib/account/server";
 import { specs } from "@/lib/format";
 import { DrawRule, Rise } from "@/components/motion";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -52,7 +52,7 @@ export default async function StayPage({ params, searchParams }: Props) {
         <Crumbs items={crumbs} />
         <Rise as="h1" lines={[home.name]} className="display mt-4 text-[clamp(3rem,8vw,7rem)]" />
         <p className="mt-3 text-xl text-olive">{home.place}. {specs(home)}.</p>
-        {accountsReady() && <SaveHome slug={home.slug} name={home.name} />}
+        {signInOpen() && <SaveHome slug={home.slug} name={home.name} />}
         <div className="mt-10"><Gallery photos={home.photos} name={home.name} /></div>
       </div>
       <div className="wrap grid gap-14 py-20 lg:grid-cols-[1fr_24rem]">

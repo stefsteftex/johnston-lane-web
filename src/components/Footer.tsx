@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PHONES, RESERVATIONS_EMAIL } from "@/data/site";
-import { accountsReady } from "@/lib/account/server";
+import { signInOpen } from "@/lib/account/server";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -25,7 +25,7 @@ export function Footer() {
             <Link href="/owners" className="hover:text-brass-light">For owners</Link>
             <Link href="/owners/projector" className="hover:text-brass-light">Instant Property Rental Projection</Link>
             <Link href="/owners/portal" className="hover:text-brass-light">Owner portal</Link>
-            {accountsReady() && <Link href="/account" className="hover:text-brass-light">Guest account</Link>}
+            {signInOpen() && <Link href="/account" className="hover:text-brass-light">Guest account</Link>}
             <Link href="/terms" className="hover:text-brass-light">Guest agreement</Link>
             <Link href="/privacy" className="hover:text-brass-light">Privacy</Link>
           </div>

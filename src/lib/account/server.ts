@@ -25,6 +25,13 @@ const K = {
 
 /** Accounts need the shared store to remember guests and Resend to email the codes. */
 export const accountsReady = () => Boolean(redis && process.env.RESEND_API_KEY);
+/**
+ * Switched off on 25 December 2026 because the live site could not reach its Upstash store, so no guest could sign in.
+ * Hides the sign-in form, the save buttons and the footer link. /api/account still answers, so sign-in can be tested
+ * on the live site first. Set to true once a live sign-in works.
+ */
+const SIGN_IN_OPEN: boolean = false;
+export const signInOpen = () => SIGN_IN_OPEN && accountsReady();
 function db() {
   if (!redis || !accountsReady()) throw new AccountError("Guest accounts are not open yet.", 503);
   return redis;

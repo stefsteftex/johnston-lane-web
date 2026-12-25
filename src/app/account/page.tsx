@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AccountPanel, SignIn } from "@/components/AccountPanel";
 import { Rise } from "@/components/motion";
 import { PHONES } from "@/data/site";
-import { accountsReady, getAccount } from "@/lib/account/server";
+import { signInOpen, getAccount } from "@/lib/account/server";
 import { getCatalog } from "@/lib/guesty/listings";
 
 export const metadata: Metadata = { title: "Guest account", description: "Sign in to your Johnston Lane guest account, see your saved homes, or delete your account.", robots: { index: false }, alternates: { canonical: "/account" } };
@@ -13,7 +13,7 @@ const PRIVACY_EMAIL = "guests@southernsandspmg.com"; // The address the privacy 
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { save } = await searchParams;
-  const ready = accountsReady();
+  const ready = signInOpen();
   let account = null, failed = false;
   try { account = await getAccount(); } catch (error) { failed = true; console.warn("Account page could not read the store", error instanceof Error ? error.message : error); }
   const homes = account?.saved.length ? (await getCatalog()).homes.filter((h) => account.saved.includes(h.slug)).map((h) => ({ slug: h.slug, name: h.name, place: h.place })) : [];
