@@ -15,9 +15,9 @@ export async function loadGuestyPay(): Promise<SDK> {
     script.src = "https://pay.guesty.com/tokenization/v3/init.js";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => { script.remove(); reject(new Error("Payment form unavailable")); };
+    script.onerror = () => { script.remove(); reject(new Error("The secure card form did not load. Please refresh the page and try again.")); };
     document.head.appendChild(script);
   });
-  if (!window.guestyTokenization) throw new Error("Payment form unavailable");
+  if (!window.guestyTokenization) throw new Error("The secure card form did not load. Please refresh the page and try again.");
   return window.guestyTokenization;
 }

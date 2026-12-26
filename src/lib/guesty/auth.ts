@@ -2,7 +2,10 @@ import "server-only";
 import { store, sharedStoreConfigured } from "../store";
 import { DAY_MS, mayRequestToken, recentRequests, tokenUsable, type TokenState } from "./policy";
 
-export class GuestyError extends Error {}
+export class GuestyError extends Error {
+  /** definite: Guesty answered with a clear refusal, so nothing was booked or charged and the guest may safely try again. */
+  constructor(message: string, readonly definite = false) { super(message); }
+}
 
 const TOKEN_URL = "https://booking.guesty.com/oauth2/token";
 const TOKEN_KEY = "guesty:token";

@@ -29,9 +29,10 @@ export async function guesty<T>(path: string, method: "GET" | "POST" = "GET", bo
     }
     if (!response.ok) {
       console.warn("Guesty request failed", { path: path.split("?")[0], status: response.status });
-      if (response.status === 402) throw new GuestyError("The card was declined. Please check the details or use another card.");
-      if (response.status === 409 || response.status === 422) throw new GuestyError("Those dates or that price are no longer available. Please check the dates again.");
-      throw new GuestyError("Guesty is temporarily unavailable. Please try again or call us.");
+      if (response.status === 402) throw new GuestyError("The card was declined. Please check the details or use another card.", true);
+      if (response.status === 409 || response.status === 422) throw new GuestyError("Those dates or that price are no longer available. Please check the dates again.", true);
+      // Other 4xx answers are clear refusals. A 5xx answer leaves the outcome unknown.
+      throw new GuestyError("Guesty is temporarily unavailable. Please try again or call us.", response.status >= 400 && response.status < 500);
     }
     return (await response.json()) as T;
   }

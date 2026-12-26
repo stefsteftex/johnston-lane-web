@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!guestyConfigured()) return NextResponse.json({ error: "Live prices appear once Guesty is connected." }, { status: 503 });
   const parsed = staySchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Check the dates and guests." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.find((i) => i.path.length === 0)?.message ?? "Please check the dates and the number of guests." }, { status: 400 });
   try {
     return NextResponse.json({ quote: await makeQuote(parsed.data) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

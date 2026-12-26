@@ -77,7 +77,8 @@ export async function getCatalog(): Promise<Catalog> {
       if (homes.length) await store.set(CATALOG_KEY, homes, CATALOG_TTL);
     }
     if (!homes.length) return { homes: SAMPLE_HOMES, live: false };
-    memo = { homes, until: Date.now() + 5 * 60_000 };
+    // Fifteen minutes in this instance's memory keeps reads of the shared store, and its data allowance, low.
+    memo = { homes, until: Date.now() + 15 * 60_000 };
     return { homes, live: true };
   } catch (error) {
     console.warn("Catalogue fell back to the carried-over list", error instanceof Error ? error.message : error);

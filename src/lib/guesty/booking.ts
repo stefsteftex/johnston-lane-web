@@ -57,11 +57,19 @@ export async function book(input: z.infer<typeof bookSchema>, shownTotal: number
   if (!(await store.claim(`guesty:submitted:${input.quoteId}`, 86_400))) {
     throw new GuestyError("This booking was already submitted. Please call us before trying again.");
   }
-  const result = await guesty<{ status?: string; confirmationCode?: string; _id?: string }>(
-    `/reservations/quotes/${encodeURIComponent(input.quoteId)}/instant`, "POST", {
+  const guard = `guesty:submitted:${input.quoteId}`;
+  let result: { status?: string; confirmationCode?: string; _id?: string };
+  try {
+    result = await guesty(`/reservations/quotes/${encodeURIComponent(input.quoteId)}/instant`, "POST", {
       ratePlanId: input.planId, ccToken: input.ccToken, guest: input.guest,
       policy: { termsAndConditions: { isAccepted: true, dateOfAcceptance: new Date().toISOString() }, marketing: { isAccepted: false } },
     });
+  } catch (error) {
+    // A clear refusal, such as a declined card, booked nothing: let the guest try again with another card.
+    // When the outcome is unknown the guard stays, so a second attempt can never book the stay twice.
+    if (error instanceof GuestyError && error.definite) await store.del(guard).catch(() => {});
+    throw error;
+  }
   if (result.status !== "confirmed") throw new GuestyError("We could not confirm the booking. Please call us before trying again.");
   return { code: result.confirmationCode ?? result._id ?? "", total: current.total, currency: current.currency };
 }

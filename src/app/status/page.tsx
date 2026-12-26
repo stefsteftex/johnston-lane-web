@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redis } from "@/lib/redis";
+import { redis, STORE_TOKEN_NAMES, STORE_URL_NAMES } from "@/lib/redis";
 import { guestyConfigured, tokenStatus } from "@/lib/guesty/auth";
 import { getCatalog } from "@/lib/guesty/listings";
 
@@ -15,9 +15,8 @@ const within = <T,>(work: Promise<T>, ms: number) => Promise.race([work, new Pro
 /** A plain health page for the people who run the site. It shows whether each service answers, never a key or token. */
 async function runChecks() {
   const checks: Check[] = [];
-  const urlName = has("UPSTASH_REDIS_REST_URL") ? "UPSTASH_REDIS_REST_URL" : has("KV_REST_API_URL") ? "KV_REST_API_URL" : "";
-  const tokenName = has("UPSTASH_REDIS_REST_TOKEN") ? "UPSTASH_REDIS_REST_TOKEN" : has("KV_REST_API_TOKEN") ? "KV_REST_API_TOKEN" : "";
-  checks.push({ name: "Store settings", ok: Boolean(urlName && tokenName), detail: urlName && tokenName ? `${urlName} and ${tokenName} are set` : `Missing: ${[!urlName && "UPSTASH_REDIS_REST_URL", !tokenName && "UPSTASH_REDIS_REST_TOKEN"].filter(Boolean).join(", ")}` });
+  const urlName = STORE_URL_NAMES.find(has) ?? "", tokenName = STORE_TOKEN_NAMES.find(has) ?? "";
+  checks.push({ name: "Store settings", ok: Boolean(urlName && tokenName), detail: urlName && tokenName ? `Using ${urlName} and ${tokenName}` : `Missing: ${[!urlName && "UPSTASH_REDIS_REST_URL", !tokenName && "UPSTASH_REDIS_REST_TOKEN"].filter(Boolean).join(", ")}` });
 
   const rawUrl = (process.env[urlName] ?? "").trim(), rawToken = (process.env[tokenName] ?? "").trim();
   let host = "";

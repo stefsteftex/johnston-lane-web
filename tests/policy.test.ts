@@ -36,3 +36,13 @@ test("the guest total is every invoice line, not the subtotal", () => {
 test("an incomplete quote is refused rather than guessed", () => {
   assert.equal(summarizeQuote({ _id: "q1", rates: { ratePlans: [] } }), null);
 });
+
+test("Guesty's hostPayout is the guest total when it is given", () => {
+  const q = summarizeQuote({ _id: "q1", expiresAt: "2030-01-01T00:00:00Z", rates: { ratePlans: [{ _id: "p1", money: {
+    fareAccommodation: 1000, fareCleaning: 200, totalTaxes: 150, subTotalPrice: 1200, hostPayout: 1410.5, currency: "USD",
+    invoiceItems: [{ title: "Stay", amount: 1000 }, { title: "Cleaning", amount: 200 }, { title: "Tax", amount: 150 }],
+  } }] } });
+  assert.equal(q?.total, 1410.5);
+  assert.equal(q?.planId, "p1");
+  assert.equal(q?.other, 60.5);
+});
