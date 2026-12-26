@@ -62,3 +62,10 @@ export async function accessToken(force = false): Promise<string> {
   }
   throw new GuestyError("Guesty is busy. Try again in a moment.");
 }
+
+/** What the shared store holds about the token. Reads only: it never asks Guesty for a token. */
+export async function tokenStatus() {
+  const now = Date.now();
+  const [saved, backoff, times] = await Promise.all([store.get<TokenState>(TOKEN_KEY), store.get<number>(BACKOFF_KEY), store.get<number[]>(TIMES_KEY)]);
+  return { held: tokenUsable(saved, now), expiresAt: saved?.expiresAt ?? null, backoff: backoff ?? null, requestsToday: recentRequests(times ?? [], now).length };
+}
